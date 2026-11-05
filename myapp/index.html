@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+
+  <link
+    rel="icon"
+    type="image/x-icon"
+    href="https://openlayers.org/favicon.ico"
+  />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>OpenLayers Map - Data GIS Riau</title>
+
+  <!-- Bootstrap CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css"
+  >
+
+  <!-- OpenLayers CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css"
+  >
+
+  <style>
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* PETA UTAMA */
+    #map {
+      width: 100%;
+      height: 100vh;
+      background-color: #f8f9fa;
+    }
+
+    /* Mencegah bentrok Bootstrap dengan OpenLayers */
+    .ol-viewport canvas {
+      max-width: none !important;
+      max-height: none !important;
+    }
+
+    /* PANEL LAYER */
+    .overlay-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      min-width: 220px;
+      max-width: calc(100vw - 40px);
+    }
+
+    .overlay-container label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .overlay-container h5 {
+      margin-top: 12px;
+      margin-bottom: 5px;
+    }
+
+    /* POPUP */
+    .ol-popup {
+      position: absolute;
+      background-color: white;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #cccccc;
+      bottom: 12px;
+      left: -50px;
+      min-width: 220px;
+      max-width: 300px;
+    }
+
+    .ol-popup:after,
+    .ol-popup:before {
+      top: 100%;
+      border: solid transparent;
+      content: " ";
+      height: 0;
+      width: 0;
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .ol-popup:after {
+      border-top-color: white;
+      border-width: 10px;
+      left: 48px;
+      margin-left: -10px;
+    }
+
+    .ol-popup-closer {
+      text-decoration: none;
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      color: #888;
+      font-weight: bold;
+    }
+
+    .ol-popup-closer:after {
+      content: "✕";
+    }
+
+    #popup-content {
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    #popup-content h3 {
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    #popup-content p {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    /* LEGENDA GIS */
+    .legend {
+      border-top: 1px solid #ddd;
+      margin-top: 12px;
+      padding-top: 10px;
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- PETA UTAMA -->
+  <div id="map"></div>
+
+
+  <!-- PANEL KONTROL LAYER -->
+  <div class="overlay-container">
+
+    <h5>Kontrol Layer</h5>
+
+    <hr>
+
+    <label>
+      <input type="checkbox" id="polygon" checked>
+      Polygon Provinsi Riau
+    </label>
+
+    <label>
+      <input type="checkbox" id="point" checked>
+      Titik Persebaran Banjir
+    </label>
+
+    <label>
+      <input type="checkbox" id="gis" checked>
+      Data GIS
+    </label>
+
+
+    <!-- LEGENDA GIS -->
+    <div class="legend">
+
+      <strong>Legenda Data GIS</strong>
+
+      <div class="legend-item">
+        <span class="legend-color" style="background:#00cc66"></span>
+        Jalan Bagus
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-color" style="background:#ff9900"></span>
+        Jalan Bergelombang / Menanjak
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-color" style="background:#ff3333"></span>
+        Tempat Sampah
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-color" style="background:#3366ff"></span>
+        Drainase
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-color" style="background:#9933ff"></span>
+        Pohon
+      </div>
+
+    </div>
+
+
+    <!-- INFORMASI POLYGON -->
+    <h5>Info:</h5>
+
+    <div id="info">&nbsp;</div>
+
+  </div>
+
+
+  <!-- POPUP INFORMASI -->
+  <div id="popup" class="ol-popup">
+
+    <a
+      href="#"
+      id="popup-closer"
+      class="ol-popup-closer"
+      aria-label="Tutup popup"
+    ></a>
+
+    <div id="popup-content"></div>
+
+  </div>
+
+
+  <!-- BOOTSTRAP JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- MAIN JS -->
+  <script type="module" src="./main.js"></script>
+
+</body>
+</html>

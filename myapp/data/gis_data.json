@@ -1,0 +1,387 @@
+[
+  {
+    "name": "A1",
+    "timestamp": "2026-10-01T12:30:43+07:00",
+    "styleUrl": "#style1",
+    "description": "Jalan Bagus",
+    "coordinates": {
+      "longitude": 101.44218359664,
+      "latitude": 0.525127076823263,
+      "altitude": 11.9245609795172
+    }
+  },
+  {
+    "name": "A3",
+    "timestamp": "2026-10-01T12:43:55+07:00",
+    "styleUrl": "#style2",
+    "description": "Jalan Bergelombang, Tidak Rata",
+    "coordinates": {
+      "longitude": 101.456583995644,
+      "latitude": 0.531705259577411,
+      "altitude": 21.465864441261
+    }
+  },
+  {
+    "name": "A4",
+    "timestamp": "2026-10-01T12:49:00+07:00",
+    "styleUrl": "#style2",
+    "description": "Jalan Sempit dan Menanjak",
+    "coordinates": {
+      "longitude": 101.462170540639,
+      "latitude": 0.525222418019213,
+      "altitude": 25.0
+    }
+  },
+  {
+    "name": "A5",
+    "timestamp": "2026-10-01T13:18:56+07:00",
+    "styleUrl": "#style1",
+    "description": "Jalan Bagus dan Lebar",
+    "coordinates": {
+      "longitude": 101.447722890532,
+      "latitude": 0.525997676005161,
+      "altitude": 14.0
+    }
+  },
+  {
+    "name": "A6",
+    "timestamp": "2026-10-01T13:21:00+07:00",
+    "styleUrl": "#style1",
+    "description": "Jembatan Siak IV",
+    "coordinates": {
+      "longitude": 101.447669548247,
+      "latitude": 0.539574927536714,
+      "altitude": 8.32365728136025
+    }
+  },
+  {
+    "name": "T1",
+    "timestamp": "2026-10-01T10:03:02+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.464084617444,
+      "latitude": 0.521266661365431,
+      "altitude": 13.1138683993593
+    }
+  },
+  {
+    "name": "T2",
+    "timestamp": "2026-10-01T10:20:04+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.466623552586,
+      "latitude": 0.510823742966084,
+      "altitude": 7.03452532209644
+    }
+  },
+  {
+    "name": "T3",
+    "timestamp": "2026-10-01T10:23:43+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.468363955339,
+      "latitude": 0.510672571230545,
+      "altitude": 6.86302225490852
+    }
+  },
+  {
+    "name": "T4",
+    "timestamp": "2026-10-01T10:26:12+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.470025123318,
+      "latitude": 0.510324722793619,
+      "altitude": 9.98471478741536
+    }
+  },
+  {
+    "name": "T5",
+    "timestamp": "2026-10-01T10:27:21+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.470826406292,
+      "latitude": 0.510250057107672,
+      "altitude": 8.2444863093204
+    }
+  },
+  {
+    "name": "T6",
+    "timestamp": "2026-10-01T10:33:07+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.480235747843,
+      "latitude": 0.498970177438245,
+      "altitude": 6.0
+    }
+  },
+  {
+    "name": "T7",
+    "timestamp": "2026-10-01T10:44:29+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.465341693331,
+      "latitude": 0.499854632749154,
+      "altitude": 19.1563258799959
+    }
+  },
+  {
+    "name": "T8",
+    "timestamp": "2026-10-01T10:46:34+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.465508096949,
+      "latitude": 0.503542040517946,
+      "altitude": 14.2992191622827
+    }
+  },
+  {
+    "name": "T9",
+    "timestamp": "2026-10-01T10:47:41+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.464255763529,
+      "latitude": 0.503211886517406,
+      "altitude": 14.6792512959721
+    }
+  },
+  {
+    "name": "T10",
+    "timestamp": "2026-10-01T10:49:00+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.464281348855,
+      "latitude": 0.504817412317406,
+      "altitude": 19.3157674864767
+    }
+  },
+  {
+    "name": "T11",
+    "timestamp": "2026-10-01T10:51:21+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.461694966388,
+      "latitude": 0.508292361195662,
+      "altitude": 6.79375677521602
+    }
+  },
+  {
+    "name": "T12",
+    "timestamp": "2026-10-01T10:55:37+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.456659577157,
+      "latitude": 0.51060634772545,
+      "altitude": 14.8473372084841
+    }
+  },
+  {
+    "name": "T13",
+    "timestamp": "2026-10-01T10:59:12+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.456061857086,
+      "latitude": 0.516001720739474,
+      "altitude": 10.7790853537524
+    }
+  },
+  {
+    "name": "T15",
+    "timestamp": "2026-10-01T11:02:43+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.451482981111,
+      "latitude": 0.515826299421283,
+      "altitude": 25.3219873170967
+    }
+  },
+  {
+    "name": "T16",
+    "timestamp": "2026-10-01T11:04:03+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.451005576416,
+      "latitude": 0.516631659991187,
+      "altitude": 23.3918227716356
+    }
+  },
+  {
+    "name": "T17",
+    "timestamp": "2026-10-01T11:08:02+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.450933813718,
+      "latitude": 0.514495979803189,
+      "altitude": 16.3197486369638
+    }
+  },
+  {
+    "name": "T18",
+    "timestamp": "2026-10-01T12:20:48+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.435939902656,
+      "latitude": 0.513599436390604,
+      "altitude": 14.3997739676248
+    }
+  },
+  {
+    "name": "T19",
+    "timestamp": "2026-10-01T12:25:14+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.43732290687,
+      "latitude": 0.512149854149057,
+      "altitude": 19.0786997200139
+    }
+  },
+  {
+    "name": "T20",
+    "timestamp": "2026-10-01T12:32:21+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.442264235486,
+      "latitude": 0.527081217721352,
+      "altitude": 14.4946876640084
+    }
+  },
+  {
+    "name": "T21",
+    "timestamp": "2026-10-01T12:34:43+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.445143049722,
+      "latitude": 0.532308713970409,
+      "altitude": 11.3020422624821
+    }
+  },
+  {
+    "name": "T22",
+    "timestamp": "2026-10-01T12:37:38+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.448232887479,
+      "latitude": 0.536723605706254,
+      "altitude": 10.4357270820468
+    }
+  },
+  {
+    "name": "T23",
+    "timestamp": "2026-10-01T12:39:23+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.451605680505,
+      "latitude": 0.537658637082251,
+      "altitude": 8.86800686853053
+    }
+  },
+  {
+    "name": "T24",
+    "timestamp": "2026-10-01T12:46:22+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.457967515999,
+      "latitude": 0.528235856229819,
+      "altitude": 22.9660248309419
+    }
+  },
+  {
+    "name": "T25",
+    "timestamp": "2026-10-01T12:47:31+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.460740101088,
+      "latitude": 0.528187837530322,
+      "altitude": 16.0352220814911
+    }
+  },
+  {
+    "name": "T26",
+    "timestamp": "2026-10-01T12:52:43+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.468403861709,
+      "latitude": 0.524868138676891,
+      "altitude": 8.12052754582351
+    }
+  },
+  {
+    "name": "T27",
+    "timestamp": "2026-10-01T12:54:21+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.466248914969,
+      "latitude": 0.524880085849172,
+      "altitude": 2.28193464967734
+    }
+  },
+  {
+    "name": "T28",
+    "timestamp": "2026-10-01T12:57:12+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.464637485558,
+      "latitude": 0.519799041155466,
+      "altitude": 3.80781340747676
+    }
+  },
+  {
+    "name": "T29",
+    "timestamp": "2026-10-01T13:01:03+07:00",
+    "styleUrl": "#style4",
+    "description": "Drainase",
+    "coordinates": {
+      "longitude": 101.466446522171,
+      "latitude": 0.515807250778748,
+      "altitude": 19.0194817729632
+    }
+  },
+  {
+    "name": "T30",
+    "timestamp": "2026-10-01T13:28:16+07:00",
+    "styleUrl": "#style5",
+    "description": "Pohon",
+    "coordinates": {
+      "longitude": 101.44275070112,
+      "latitude": 0.567187994502328,
+      "altitude": 8.08546499808424
+    }
+  },
+  {
+    "name": "T31",
+    "timestamp": "2026-10-01T13:29:44+07:00",
+    "styleUrl": "#style3",
+    "description": "Tempat Sampah",
+    "coordinates": {
+      "longitude": 101.438327652345,
+      "latitude": 0.567751400188014,
+      "altitude": 8.18603451375589
+    }
+  }
+]
