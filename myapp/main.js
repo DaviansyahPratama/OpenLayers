@@ -33,7 +33,6 @@ const gisLogo = {
 
 const administrativeBoundariesUrl = new URL('./data/pekanbaru_boundary.json', import.meta.url).href;
 const gisDataUrl = new URL('./data/gis_data.json', import.meta.url).href;
-const surveyPolylineUrl = new URL('./data/survey_polyline.json', import.meta.url).href;
 const surveyAreasUrl = new URL('./data/survey_areas.kml', import.meta.url).href;
 const shapefileUrl = `${import.meta.env.BASE_URL}map-pku.zip`;
 
@@ -137,11 +136,11 @@ const surveyAreaStyles = new globalThis.Map([
     fill: new Fill({ color: 'rgba(89, 161, 79, 0.5)' }),
     stroke: new Stroke({ color: '#59a14f', width: 2 })
   })],
-  ['Komplek Suka Mulia', new Style({
+  ['Kelurahan Sail', new Style({
     fill: new Fill({ color: 'rgba(225, 87, 89, 0.5)' }),
     stroke: new Stroke({ color: '#e15759', width: 2 })
   })],
-  ['Rintis', new Style({
+  ['Kelurahan Rintis', new Style({
     fill: new Fill({ color: 'rgba(176, 122, 161, 0.5)' }),
     stroke: new Stroke({ color: '#b07aa1', width: 2 })
   })]
@@ -150,56 +149,6 @@ const surveyAreasLayer = new VectorLayer({
   source: surveyAreasSource,
   visible: true,
   style: feature => surveyAreaStyles.get(feature.get('zoneName'))
-});
-
-// ============================================================
-// 4. LAYER 3: RUTE SURVEI & DRAINASE (POLYLINE)
-// Visualisasi: Garis kontras (Jalan, Drainase, Evakuasi)
-// ============================================================
-const polylineSource = new VectorSource();
-fetch(surveyPolylineUrl)
-  .then(res => res.json())
-  .then(geojson => {
-    const format = new GeoJSON();
-    const features = format.readFeatures(geojson, {
-      featureProjection: 'EPSG:3857'
-    });
-    polylineSource.addFeatures(features);
-  })
-  .catch(err => console.error('Gagal memuat rute polyline:', err));
-
-const polylineLayer = new VectorLayer({
-  source: polylineSource,
-  visible: false,
-  style: function (feature) {
-    const kat = feature.get('kategori');
-    if (kat === 'Drainase') {
-      return new Style({
-        stroke: new Stroke({
-          color: '#00b4d8',
-          width: 4,
-          lineDash: [8, 6],
-          lineCap: 'round'
-        })
-      });
-    } else if (kat === 'Evakuasi') {
-      return new Style({
-        stroke: new Stroke({
-          color: '#20c997',
-          width: 4.5,
-          lineCap: 'round'
-        })
-      });
-    }
-    // Default: Rute Jalan Utama
-    return new Style({
-      stroke: new Stroke({
-        color: '#ff8800',
-        width: 4.5,
-        lineCap: 'round'
-      })
-    });
-  }
 });
 
 // ============================================================
@@ -528,7 +477,6 @@ const map = new Map({
     pekanbaruBoundaryLayer,
     shapefileLayer,
     surveyAreasLayer,
-    polylineLayer,
     gisDataLayer,
     highlightOverlay
   ],
@@ -1026,10 +974,6 @@ document.getElementById('layer-survey-areas').addEventListener('change', functio
 
 document.getElementById('layer-gis-survey').addEventListener('change', function () {
   gisDataLayer.setVisible(this.checked);
-});
-
-document.getElementById('layer-polyline').addEventListener('change', function () {
-  polylineLayer.setVisible(this.checked);
 });
 
 // Basemap Switcher

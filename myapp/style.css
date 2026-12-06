@@ -531,13 +531,6 @@ html, body {
   box-shadow: 0 0 2px rgba(0,0,0,0.4);
 }
 
-.legend-symbol-line {
-  display: inline-block;
-  height: 4px;
-  width: 24px;
-  border-radius: 2px;
-}
-
 .legend-symbol-poly {
   display: inline-block;
   height: 14px;
