@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <Schema id="schema0" name="schema0">
+      <SimpleField name="Description" type="string"/>
+      <SimpleField name="pdfmaps_photos" type="string">
+        <displayName>Photos</displayName>
+      </SimpleField>
+    </Schema>
+    <Folder>
+      <styleUrl>#style0</styleUrl>
+      <name>Polygon</name>
+      <ExtendedData>
+        <SchemaData schemaUrl="#schema0"/>
+      </ExtendedData>
+      <Folder>
+        <styleUrl>#style1</styleUrl>
+        <name>pertemuan 5 SIG</name>
+        <ExtendedData>
+          <SchemaData schemaUrl="#schema0"/>
+        </ExtendedData>
+        <Placemark>
+          <name>Kelurahan suka maju</name>
+          <TimeStamp>
+            <when>2026-10-07T21:06:08+07:00</when>
+          </TimeStamp>
+          <styleUrl>#style2</styleUrl>
+          <Polygon>
+            <outerBoundaryIs>
+              <LinearRing>
+                <altitudeMode>clampToGround</altitudeMode>
+                <coordinates>
+                  101.445507310694,0.508806684804,0
+                  101.450807564912,0.516621992027,0
+                  101.458443524379,0.515903343087,0
+                  101.458623194013,0.513208409562,0
+                  101.456736662851,0.513028747327,0
+                  101.456646828033,0.509974489332,0
+                  101.452963600526,0.504494791164,0
+                  101.445507310694,0.508806684804,0
+                </coordinates>
+              </LinearRing>
+            </outerBoundaryIs>
+          </Polygon>
+        </Placemark>
+        <Placemark>
+          <name>Kelurahan sukaramai</name>
+          <TimeStamp>
+            <when>2026-10-07T21:09:51+07:00</when>
+          </TimeStamp>
+          <styleUrl>#style3</styleUrl>
+          <Polygon>
+            <outerBoundaryIs>
+              <LinearRing>
+                <altitudeMode>clampToGround</altitudeMode>
+                <coordinates>
+                  101.435355976344,0.513388071797,0
+                  101.442722431359,0.532432268707,0
+                  101.444968301790,0.532971255412,0
+                  101.447483676673,0.532432268707,0
+                  101.447573511491,0.525155948189,0
+                  101.456287488764,0.524976285954,0
+                  101.456467158399,0.520305067844,0
+                  101.458263854744,0.519766081139,0
+                  101.458443524379,0.515993174204,0
+                  101.450807564912,0.516711823144,0
+                  101.448651529298,0.513927058502,0
+                  101.438230690496,0.512130436152,0
+                  101.437512011958,0.511501618329,0
+                  101.435355976344,0.513388071797,0
+                </coordinates>
+              </LinearRing>
+            </outerBoundaryIs>
+          </Polygon>
+        </Placemark>
+        <Placemark>
+          <name>Kelurahan Tangkerang Utara</name>
+          <TimeStamp>
+            <when>2026-10-07T21:16:56+07:00</when>
+          </TimeStamp>
+          <styleUrl>#style4</styleUrl>
+          <Polygon>
+            <outerBoundaryIs>
+              <LinearRing>
+                <altitudeMode>clampToGround</altitudeMode>
+                <coordinates>
+                  101.480902228692,0.498835430762,0
+                  101.480093715337,0.498386275175,0
+                  101.465181135673,0.499194755232,0
+                  101.456556993216,0.509615164862,0
+                  101.456826497668,0.513028747327,0
+                  101.458713028830,0.513208409562,0
+                  101.458533359196,0.515903343087,0
+                  101.465091300855,0.515813511969,0
+                  101.466618492749,0.516442329792,0
+                  101.480902228692,0.498835430762,0
+                </coordinates>
+              </LinearRing>
+            </outerBoundaryIs>
+          </Polygon>
+        </Placemark>
+        <Placemark>
+          <name>Komplek Suka Mulia</name>
+          <TimeStamp>
+            <when>2026-10-07T20:51:12+07:00</when>
+          </TimeStamp>
+          <styleUrl>#style5</styleUrl>
+          <Polygon>
+            <outerBoundaryIs>
+              <LinearRing>
+                <altitudeMode>clampToGround</altitudeMode>
+                <coordinates>
+                  101.469044032815,0.524706792602,0
+                  101.465450640124,0.516172836439,0
+                  101.458623194013,0.516083005322,0
+                  101.458353689561,0.519766081139,0
+                  101.456556993216,0.520305067844,0
+                  101.456377323582,0.524976285954,0
+                  101.468594858728,0.525515272659,0
+                  101.469044032815,0.524706792602,0
+                </coordinates>
+              </LinearRing>
+            </outerBoundaryIs>
+          </Polygon>
+        </Placemark>
+        <Placemark>
+          <name>Rintis</name>
+          <TimeStamp>
+            <when>2026-10-07T21:00:40+07:00</when>
+          </TimeStamp>
+          <styleUrl>#style6</styleUrl>
+          <Polygon>
+            <outerBoundaryIs>
+              <LinearRing>
+                <altitudeMode>clampToGround</altitudeMode>
+                <coordinates>
+                  101.462755595607,0.525245779307,0
+                  101.447573511491,0.525245779307,0
+                  101.447034502587,0.539798420342,0
+                  101.447843015942,0.540247575929,0
+                  101.453772113881,0.538361122462,0
+                  101.456287488764,0.536295006759,0
+                  101.462575925972,0.527581388362,0
+                  101.462755595607,0.525245779307,0
+                </coordinates>
+              </LinearRing>
+            </outerBoundaryIs>
+          </Polygon>
+        </Placemark>
+      </Folder>
+    </Folder>
+    <Style id="style0">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>ff2f80ff</color>
+      </PolyStyle>
+    </Style>
+    <Style id="style1">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>822f80ff</color>
+      </PolyStyle>
+    </Style>
+    <Style id="style2">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>82ffa43e</color>
+      </PolyStyle>
+    </Style>
+    <Style id="style3">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>82589b2f</color>
+      </PolyStyle>
+    </Style>
+    <Style id="style4">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>784145f8</color>
+      </PolyStyle>
+    </Style>
+    <Style id="style5">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>822f80ff</color>
+      </PolyStyle>
+    </Style>
+    <Style id="style6">
+      <LineStyle>
+        <color>ff2f80ff</color>
+        <width>4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>8248d1ff</color>
+      </PolyStyle>
+    </Style>
+  </Document>
+</kml>

@@ -7,7 +7,9 @@ import OSM from 'ol/source/OSM';
 import XYZ from 'ol/source/XYZ';
 import VectorSource from 'ol/source/Vector';
 import GeoJSON from 'ol/format/GeoJSON.js';
-import { fromLonLat } from 'ol/proj';
+import KML from 'ol/format/KML.js';
+import shp from 'shpjs';
+import { fromLonLat, transformExtent } from 'ol/proj';
 import Feature from 'ol/Feature.js';
 import Point from 'ol/geom/Point.js';
 import Overlay from 'ol/Overlay.js';
@@ -16,8 +18,6 @@ import {
   Style,
   Stroke,
   Fill,
-  Circle as CircleStyle,
-  Text
 } from 'ol/style.js';
 
 // ============================================================
@@ -31,12 +31,11 @@ const gisLogo = {
   '#style5': new URL('./icon/pohon.svg', import.meta.url).href,
 };
 
-const floodIconUrl = new URL('./icon/flood.png', import.meta.url).href;
-const kabRiauUrl = new URL('./data/kab_riau.json', import.meta.url).href;
-const banjirUrl = new URL('./data/banjir.json', import.meta.url).href;
+const administrativeBoundariesUrl = new URL('./data/pekanbaru_boundary.json', import.meta.url).href;
 const gisDataUrl = new URL('./data/gis_data.json', import.meta.url).href;
 const surveyPolylineUrl = new URL('./data/survey_polyline.json', import.meta.url).href;
-const analisisSpasialUrl = new URL('./data/analisis_spasial.json', import.meta.url).href;
+const surveyAreasUrl = new URL('./data/survey_areas.kml', import.meta.url).href;
+const shapefileUrl = `${import.meta.env.BASE_URL}map-pku.zip`;
 
 // ============================================================
 // 1. BASEMAP LAYER & SOURCES
@@ -50,94 +49,107 @@ const basemapSources = {
   'carto-dark': new XYZ({
     url: 'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
     attributions: '&copy; CartoDB &copy; OpenStreetMap'
+  }),
+  satellite: new XYZ({
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attributions: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
   })
 };
 
 const basemapLayer = new TileLayer({
-  source: basemapSources.osm
+  source: basemapSources.satellite
 });
 
 // ============================================================
-// 2. LAYER 1: BATAS KABUPATEN RIAU (POLYGON)
-// Visualisasi: Choropleth tematik warna elegan per wilayah
+// 2. LAYER 1: BATAS KOTA PEKANBARU (POLYGON)
 // ============================================================
-const kabPalette = [
-  'rgba(41, 128, 185, 0.4)',
-  'rgba(39, 174, 96, 0.4)',
-  'rgba(142, 68, 173, 0.4)',
-  'rgba(243, 156, 18, 0.4)',
-  'rgba(211, 84, 0, 0.4)',
-  'rgba(22, 160, 133, 0.4)',
-  'rgba(44, 62, 80, 0.4)',
-  'rgba(192, 57, 43, 0.4)',
-  'rgba(52, 152, 219, 0.4)',
-  'rgba(46, 204, 113, 0.4)',
-  'rgba(155, 89, 182, 0.4)',
-  'rgba(241, 196, 15, 0.4)'
-];
-
-const kabRiauSource = new VectorSource({
-  url: kabRiauUrl,
-  format: new GeoJSON()
-});
-
-const kabRiauLayer = new VectorLayer({
-  source: kabRiauSource,
-  visible: true,
-  style: function (feature) {
-    const fid = Number(feature.get('FID') || 0);
-    const color = kabPalette[fid % kabPalette.length];
-    return new Style({
-      fill: new Fill({ color: color }),
-      stroke: new Stroke({
-        color: '#ffffff',
-        width: 1.5
-      })
-    });
-  }
-});
-
-// ============================================================
-// 3. LAYER 2: BUFFER ANALISIS SPASIAL (POLYGON BUFFER)
-// Visualisasi: Poligon semi-transparan berdasarkan tingkat risiko
-// ============================================================
-const bufferAnalysisSource = new VectorSource();
-fetch(analisisSpasialUrl)
-  .then(res => res.json())
+const pekanbaruBoundarySource = new VectorSource();
+fetch(administrativeBoundariesUrl)
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
   .then(geojson => {
-    const format = new GeoJSON();
-    const features = format.readFeatures(geojson, {
+    const features = new GeoJSON().readFeatures(geojson, {
       featureProjection: 'EPSG:3857'
     });
-    bufferAnalysisSource.addFeatures(features);
-  })
-  .catch(err => console.error('Gagal memuat buffer analisis:', err));
-
-const bufferAnalysisLayer = new VectorLayer({
-  source: bufferAnalysisSource,
-  visible: true,
-  style: function (feature) {
-    const risk = feature.get('tingkat_risiko');
-    let fillColor = 'rgba(255, 193, 7, 0.3)';
-    let strokeColor = '#ffc107';
-
-    if (risk === 'Tinggi') {
-      fillColor = 'rgba(220, 53, 69, 0.35)';
-      strokeColor = '#dc3545';
-    } else if (risk === 'Rendah (Aman)') {
-      fillColor = 'rgba(25, 135, 84, 0.3)';
-      strokeColor = '#198754';
+    const pekanbaruFeatures = features.filter(
+      feature => feature.get('Kabupaten') === 'Kota Pekanbaru'
+    );
+    if (pekanbaruFeatures.length === 0) {
+      throw new Error('Batas Kota Pekanbaru tidak ditemukan dalam data administrasi.');
     }
+    pekanbaruBoundarySource.addFeatures(pekanbaruFeatures);
+  })
+  .catch(error => console.error('Gagal memuat batas Kota Pekanbaru:', error));
 
-    return new Style({
-      fill: new Fill({ color: fillColor }),
-      stroke: new Stroke({
-        color: strokeColor,
-        width: 2,
-        lineDash: [6, 4]
+const pekanbaruBoundaryLayer = new VectorLayer({
+  source: pekanbaruBoundarySource,
+  visible: true,
+  style: new Style({
+    fill: new Fill({ color: 'rgba(220, 53, 69, 0.06)' }),
+    stroke: new Stroke({ color: '#dc3545', width: 2.5 })
+  })
+});
+
+const shapefileSource = new VectorSource();
+const shapefileLayer = new VectorLayer({
+  source: shapefileSource,
+  visible: true,
+  style: new Style({
+    fill: new Fill({ color: 'rgba(13, 110, 253, 0.12)' }),
+    stroke: new Stroke({ color: '#0d6efd', width: 2.5 })
+  })
+});
+
+fetch(shapefileUrl)
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.arrayBuffer();
+  })
+  .then(shapefileZip => shp(shapefileZip))
+  .then(geojson => {
+    const featureCollections = Array.isArray(geojson) ? geojson : [geojson];
+    const features = featureCollections.flatMap(featureCollection =>
+      new GeoJSON().readFeatures(featureCollection, {
+        dataProjection: 'EPSG:4326',
+        featureProjection: 'EPSG:3857'
       })
-    });
-  }
+    );
+    if (features.length === 0) {
+      throw new Error('Shapefile tidak berisi fitur yang dapat ditampilkan.');
+    }
+    shapefileSource.addFeatures(features);
+  })
+  .catch(error => console.error('Gagal memuat shapefile Pekanbaru:', error));
+
+const surveyAreasSource = new VectorSource();
+const surveyAreaStyles = new globalThis.Map([
+  ['Kelurahan suka maju', new Style({
+    fill: new Fill({ color: 'rgba(78, 121, 167, 0.5)' }),
+    stroke: new Stroke({ color: '#4e79a7', width: 2 })
+  })],
+  ['Kelurahan sukaramai', new Style({
+    fill: new Fill({ color: 'rgba(242, 142, 43, 0.5)' }),
+    stroke: new Stroke({ color: '#f28e2b', width: 2 })
+  })],
+  ['Kelurahan Tangkerang Utara', new Style({
+    fill: new Fill({ color: 'rgba(89, 161, 79, 0.5)' }),
+    stroke: new Stroke({ color: '#59a14f', width: 2 })
+  })],
+  ['Komplek Suka Mulia', new Style({
+    fill: new Fill({ color: 'rgba(225, 87, 89, 0.5)' }),
+    stroke: new Stroke({ color: '#e15759', width: 2 })
+  })],
+  ['Rintis', new Style({
+    fill: new Fill({ color: 'rgba(176, 122, 161, 0.5)' }),
+    stroke: new Stroke({ color: '#b07aa1', width: 2 })
+  })]
+]);
+const surveyAreasLayer = new VectorLayer({
+  source: surveyAreasSource,
+  visible: true,
+  style: feature => surveyAreaStyles.get(feature.get('zoneName'))
 });
 
 // ============================================================
@@ -158,7 +170,7 @@ fetch(surveyPolylineUrl)
 
 const polylineLayer = new VectorLayer({
   source: polylineSource,
-  visible: true,
+  visible: false,
   style: function (feature) {
     const kat = feature.get('kategori');
     if (kat === 'Drainase') {
@@ -191,74 +203,232 @@ const polylineLayer = new VectorLayer({
 });
 
 // ============================================================
-// 5. LAYER 4: TITIK SEBARAN BANJIR (POINT - GRADUATED SYMBOL)
-// Visualisasi: Perbedaan ukuran lingkaran & warna berdasarkan Jumlah Korban
-// ============================================================
-const banjirSource = new VectorSource();
-let allBanjirFeatures = [];
-
-const banjirLayer = new VectorLayer({
-  source: banjirSource,
-  visible: true,
-  style: function (feature) {
-    const korban = Number(feature.get('Jumlah_Korban') || 0);
-
-    let radius = 7.5;
-    let fillColor = 'rgba(251, 192, 45, 0.9)'; // Kuning emas (< 100)
-    let strokeColor = '#333333';
-    let strokeWidth = 1.5;
-
-    if (korban >= 200) {
-      radius = 16;
-      fillColor = 'rgba(183, 28, 28, 0.88)'; // Merah marun tebal
-      strokeColor = '#ffffff';
-      strokeWidth = 2.5;
-    } else if (korban >= 100) {
-      radius = 11.5;
-      fillColor = 'rgba(245, 124, 0, 0.88)'; // Oranye terang
-      strokeColor = '#ffffff';
-      strokeWidth = 2;
-    }
-
-    return new Style({
-      image: new CircleStyle({
-        radius: radius,
-        fill: new Fill({ color: fillColor }),
-        stroke: new Stroke({ color: strokeColor, width: strokeWidth })
-      }),
-      text: korban >= 100 ? new Text({
-        text: String(korban),
-        font: 'bold 10px sans-serif',
-        fill: new Fill({ color: '#ffffff' }),
-        offsetY: 0
-      }) : undefined
-    });
-  }
-});
-
-// Muat data banjir dari JSON
-fetch(banjirUrl)
-  .then(res => res.json())
-  .then(geojson => {
-    const format = new GeoJSON();
-    allBanjirFeatures = format.readFeatures(geojson, {
-      featureProjection: 'EPSG:3857'
-    });
-    banjirSource.addFeatures(allBanjirFeatures);
-    updateFloodCounter();
-  })
-  .catch(err => console.error('Gagal memuat data banjir:', err));
-
-// ============================================================
 // 6. LAYER 5: TITIK SURVEI GIS LAPANGAN (POINT - CUSTOM SVG ICON)
 // Visualisasi: Ikon pin SVG berbeda untuk 5 jenis kategori
 // ============================================================
 const gisDataSource = new VectorSource();
 let allGisFeatures = [];
+let surveyAreaFeatures = [];
 const gisStyleCache = new globalThis.Map();
+const pointInPolygonTableBody = document.getElementById('point-in-polygon-results');
+const pointInPolygonStatus = document.getElementById('point-in-polygon-status');
+const surveyAreaAnalysisByFeature = new globalThis.Map();
+const interventionCategories = new Set(['jalan_rusak', 'sampah', 'drainase']);
+
+const surveyCategories = [
+  { code: 'jalan_bagus', label: 'Jalan Bagus' },
+  { code: 'jalan_rusak', label: 'Jalan Rusak' },
+  { code: 'sampah', label: 'Sampah' },
+  { code: 'drainase', label: 'Drainase' },
+  { code: 'pohon', label: 'Pohon / RTH' }
+];
+
+function populateSurveyAreaSelect() {
+  const select = document.getElementById('select-survey-area');
+  if (!select) return;
+
+  select.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Pilih kelurahan...';
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+
+  surveyAreaFeatures.forEach(areaFeature => {
+    const option = document.createElement('option');
+    option.value = areaFeature.get('zoneName');
+    option.textContent = areaFeature.get('zoneName');
+    select.appendChild(option);
+  });
+}
+
+function computePolygonAnalysis(areaFeature) {
+  const areaGeometry = areaFeature.getGeometry();
+  const counts = Object.fromEntries(surveyCategories.map(category => [category.code, 0]));
+  const roadFeatures = [];
+
+  allGisFeatures.forEach(pointFeature => {
+    const pointGeometry = pointFeature.getGeometry();
+    const categoryCode = pointFeature.get('kategoriCode');
+    if (
+      pointGeometry &&
+      areaGeometry.intersectsCoordinate(pointGeometry.getCoordinates()) &&
+      Object.prototype.hasOwnProperty.call(counts, categoryCode)
+    ) {
+      counts[categoryCode] += 1;
+      if (Number.isFinite(pointFeature.get('panjangJalanKm'))) {
+        roadFeatures.push(pointFeature);
+      }
+    }
+  });
+
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  const interventionCount = Array.from(interventionCategories)
+    .reduce((sum, categoryCode) => sum + counts[categoryCode], 0);
+  const handlingStatus = interventionCount > 0 ? 'critical' : 'normal';
+
+  const panjangJalanKm = roadFeatures.length > 0
+    ? Math.round(roadFeatures.reduce((sum, f) => sum + f.get('panjangJalanKm'), 0) * 100) / 100
+    : null;
+  const lebarRoadFeatures = roadFeatures.filter(f => Number.isFinite(f.get('lebarJalanM')));
+  const lebarJalanM = lebarRoadFeatures.length > 0
+    ? Math.round((lebarRoadFeatures.reduce((sum, f) => sum + f.get('lebarJalanM'), 0) / lebarRoadFeatures.length) * 10) / 10
+    : null;
+  const ukuranJalan = roadFeatures.map(f => f.get('ukuranJalan')).find(Boolean) || '-';
+  const kondisiFeatures = roadFeatures.filter(f => Number.isFinite(f.get('kondisiPersen')));
+  const kondisiPersen = kondisiFeatures.length > 0
+    ? Math.round(kondisiFeatures.reduce((sum, f) => sum + f.get('kondisiPersen'), 0) / kondisiFeatures.length)
+    : (counts.jalan_rusak > 0 ? 50 : 80);
+  const kondisiLabel = roadFeatures.map(f => f.get('kondisiLabel')).find(Boolean)
+    || (kondisiPersen >= 75 ? 'Baik' : kondisiPersen >= 50 ? 'Cukup' : 'Perlu Perbaikan');
+
+  const pohonCount = counts.pohon;
+  const adaPohon = pohonCount > 0;
+  const treeBonus = adaPohon ? 5 : -10;
+  const penalty = (counts.sampah * 4) + (counts.drainase * 3) + (counts.jalan_rusak * 10);
+  const score = Math.max(0, Math.min(100, Math.round(kondisiPersen + treeBonus - penalty)));
+  const rating = Math.max(1, Math.min(5, Math.round((score / 20) * 10) / 10));
+
+  let ratingLabel = 'Perlu Perbaikan';
+  let ratingBadgeClass = 'bg-danger';
+  if (score >= 85) {
+    ratingLabel = 'Sangat Baik';
+    ratingBadgeClass = 'bg-success';
+  } else if (score >= 70) {
+    ratingLabel = 'Baik';
+    ratingBadgeClass = 'bg-primary';
+  } else if (score >= 50) {
+    ratingLabel = 'Cukup';
+    ratingBadgeClass = 'bg-warning text-dark';
+  }
+
+  return {
+    counts,
+    total,
+    interventionCount,
+    handlingStatus,
+    panjangJalanKm,
+    lebarJalanM,
+    ukuranJalan,
+    kondisiPersen,
+    kondisiLabel,
+    pohonCount,
+    adaPohon,
+    score,
+    rating,
+    ratingLabel,
+    ratingBadgeClass
+  };
+}
+
+function updatePointInPolygonResults() {
+  if (!pointInPolygonTableBody || surveyAreaFeatures.length === 0 || allGisFeatures.length === 0) return;
+
+  pointInPolygonTableBody.innerHTML = '';
+  surveyAreaAnalysisByFeature.clear();
+
+  surveyAreaFeatures.forEach((areaFeature, areaIndex) => {
+    const analysis = computePolygonAnalysis(areaFeature);
+    surveyAreaAnalysisByFeature.set(areaFeature, analysis);
+    areaFeature.set('handlingStatus', analysis.handlingStatus);
+
+    const row = document.createElement('tr');
+    const areaCell = document.createElement('th');
+    areaCell.scope = 'row';
+    areaCell.textContent = areaFeature.get('zoneName');
+    row.appendChild(areaCell);
+
+    surveyCategories.forEach(category => {
+      const cell = document.createElement('td');
+      cell.textContent = analysis.counts[category.code];
+      row.appendChild(cell);
+    });
+
+    const roadCell = document.createElement('td');
+    roadCell.textContent = analysis.panjangJalanKm !== null
+      ? `${analysis.panjangJalanKm} km (${analysis.lebarJalanM ?? '-'} m · ${analysis.ukuranJalan})`
+      : '-';
+    row.appendChild(roadCell);
+
+    const conditionCell = document.createElement('td');
+    conditionCell.textContent = `${analysis.kondisiPersen}% (${analysis.kondisiLabel})`;
+    row.appendChild(conditionCell);
+
+    const totalCell = document.createElement('td');
+    totalCell.className = 'fw-bold';
+    totalCell.textContent = analysis.total;
+    row.appendChild(totalCell);
+
+    const ratingCell = document.createElement('td');
+    const ratingBadge = document.createElement('span');
+    ratingBadge.className = `badge ${analysis.ratingBadgeClass}`;
+    ratingBadge.textContent = `★ ${analysis.rating.toFixed(1)} (${analysis.score})`;
+    ratingCell.appendChild(ratingBadge);
+    row.appendChild(ratingCell);
+
+    const statusCell = document.createElement('td');
+    const statusBadge = document.createElement('span');
+    statusBadge.className = `badge ${analysis.handlingStatus === 'critical' ? 'bg-danger' : 'bg-success'}`;
+    statusBadge.textContent = analysis.handlingStatus === 'critical' ? 'Kritis' : 'Normal';
+    statusCell.appendChild(statusBadge);
+    row.appendChild(statusCell);
+
+    const actionCell = document.createElement('td');
+    const focusButton = document.createElement('button');
+    focusButton.type = 'button';
+    focusButton.className = 'btn btn-sm btn-outline-primary btn-focus-survey-area';
+    focusButton.dataset.areaIndex = String(areaIndex);
+    focusButton.textContent = 'Lihat peta';
+    actionCell.appendChild(focusButton);
+    row.appendChild(actionCell);
+
+    pointInPolygonTableBody.appendChild(row);
+  });
+
+  if (pointInPolygonStatus) {
+    pointInPolygonStatus.textContent =
+      `${allGisFeatures.length} titik diperiksa pada ${surveyAreaFeatures.length} poligon. ` +
+      'Status Kritis berarti ada minimal satu titik jalan rusak, sampah, atau drainase. ' +
+      'Titik di poligon yang bertumpang tindih dapat dihitung pada lebih dari satu wilayah.';
+  }
+
+  applySpatialFilters();
+}
+
+fetch(surveyAreasUrl)
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.text();
+  })
+  .then(kmlText => {
+    const features = new KML({ extractStyles: false }).readFeatures(kmlText, {
+      featureProjection: 'EPSG:3857'
+    });
+    surveyAreaFeatures = features.filter(feature => {
+      const geometry = feature.getGeometry();
+      if (!geometry || !['Polygon', 'MultiPolygon'].includes(geometry.getType())) return false;
+      feature.set('zoneName', feature.get('name') || 'Wilayah tanpa nama');
+      return true;
+    });
+
+    if (surveyAreaFeatures.length === 0) {
+      throw new Error('KML tidak berisi poligon wilayah yang dapat dianalisis.');
+    }
+
+    surveyAreasSource.addFeatures(surveyAreaFeatures);
+    populateSurveyAreaSelect();
+    updatePointInPolygonResults();
+  })
+  .catch(error => {
+    if (pointInPolygonStatus) {
+      pointInPolygonStatus.textContent = 'Gagal memuat poligon wilayah. Periksa file KML dan coba muat ulang aplikasi.';
+    }
+    console.error('Gagal memuat poligon analisis:', error);
+  });
 
 function getGisStyle(styleUrl) {
-  const logo = gisLogo[styleUrl] || floodIconUrl;
+  const logo = gisLogo[styleUrl] || gisLogo['#style1'];
   if (!gisStyleCache.has(logo)) {
     gisStyleCache.set(logo, new Style({
       image: new Icon({
@@ -307,13 +477,26 @@ fetch(gisDataUrl)
         altitude: Number.isFinite(Number(item.coordinates.altitude))
           ? Number(item.coordinates.altitude)
           : null,
+        panjangJalanKm: Number.isFinite(Number(item.panjang_jalan_km))
+          ? Number(item.panjang_jalan_km)
+          : null,
+        lebarJalanM: Number.isFinite(Number(item.lebar_jalan_m))
+          ? Number(item.lebar_jalan_m)
+          : null,
+        ukuranJalan: item.ukuran_jalan || '',
+        kondisiPersen: Number.isFinite(Number(item.kondisi_persen))
+          ? Number(item.kondisi_persen)
+          : null,
+        kondisiLabel: item.kondisi_label || '',
         styleUrl: item.styleUrl || '',
-        kategoriCode: kategoriCode
+        kategoriCode: kategoriCode,
+        foto: item.foto ? import.meta.env.BASE_URL + item.foto : ''
       })];
     });
 
     gisDataSource.addFeatures(allGisFeatures);
     updateSurveyCounter();
+    updatePointInPolygonResults();
   })
   .catch(err => console.error('Gagal memuat data GIS:', err));
 
@@ -336,20 +519,25 @@ const highlightOverlay = new VectorLayer({
 // ============================================================
 // 8. INISIALISASI PETA UTAMA OPENLAYERS
 // ============================================================
+const pekanbaruExtent = transformExtent([101.28, 0.38, 101.64, 0.72], 'EPSG:4326', 'EPSG:3857');
+
 const map = new Map({
   target: 'map',
   layers: [
     basemapLayer,
-    kabRiauLayer,
-    bufferAnalysisLayer,
+    pekanbaruBoundaryLayer,
+    shapefileLayer,
+    surveyAreasLayer,
     polylineLayer,
-    banjirLayer,
     gisDataLayer,
     highlightOverlay
   ],
   view: new View({
-    center: fromLonLat([101.4477, 0.5070]), // Pusat Pekanbaru & Riau
-    zoom: 12.5
+    center: fromLonLat([101.455, 0.520]), // Fokus Kota Pekanbaru
+    zoom: 12.8,
+    minZoom: 11,
+    maxZoom: 19,
+    extent: pekanbaruExtent
   })
 });
 
@@ -376,11 +564,200 @@ popupCloser.addEventListener('click', function (e) {
 // Hover info badge
 const hoverBadge = document.getElementById('hover-info-badge');
 
+function getFeatureAtPixel(pixel, hitTolerance) {
+  const surveyFeature = map.forEachFeatureAtPixel(pixel, feature => feature, {
+    hitTolerance,
+    layerFilter: layer => layer === gisDataLayer
+  });
+
+  if (surveyFeature) return surveyFeature;
+
+  return map.forEachFeatureAtPixel(pixel, feature => feature, {
+    hitTolerance,
+    layerFilter: layer => layer !== gisDataLayer && layer !== highlightOverlay
+  });
+}
+
+// ============================================================
+// 9B. PANEL RATING & DETAIL POLIGON (SEBELAH KANAN)
+// ============================================================
+const mapStageEl = document.getElementById('map-stage');
+const polygonRatingPanel = document.getElementById('polygon-rating-panel');
+const ratingPolygonNameEl = document.getElementById('rating-polygon-name');
+const polygonRatingBodyEl = document.getElementById('polygon-rating-body');
+const closeRatingPanelBtn = document.getElementById('btn-close-rating-panel');
+const floatingLegendCard = document.getElementById('floating-legend-card');
+const toggleLegendBtn = document.getElementById('btn-toggle-legend');
+
+function setLegendCollapsed(collapsed) {
+  if (!floatingLegendCard || !toggleLegendBtn) return;
+  floatingLegendCard.classList.toggle('collapsed', collapsed);
+  toggleLegendBtn.setAttribute('aria-expanded', String(!collapsed));
+  const icon = toggleLegendBtn.querySelector('i');
+  if (icon) {
+    icon.className = collapsed ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+  }
+}
+
+if (toggleLegendBtn) {
+  toggleLegendBtn.addEventListener('click', () => {
+    const isCurrentlyCollapsed = floatingLegendCard?.classList.contains('collapsed');
+    setLegendCollapsed(!isCurrentlyCollapsed);
+  });
+}
+
+function renderStarIconsHtml(rating) {
+  let html = '';
+  for (let i = 1; i <= 5; i += 1) {
+    if (rating >= i - 0.2) {
+      html += '<i class="bi bi-star-fill"></i>';
+    } else if (rating >= i - 0.7) {
+      html += '<i class="bi bi-star-half"></i>';
+    } else {
+      html += '<i class="bi bi-star"></i>';
+    }
+  }
+  return html;
+}
+
+function closePolygonRatingPanel() {
+  if (!polygonRatingPanel) return;
+  polygonRatingPanel.classList.remove('open');
+  polygonRatingPanel.setAttribute('aria-hidden', 'true');
+}
+
+if (closeRatingPanelBtn) {
+  closeRatingPanelBtn.addEventListener('click', closePolygonRatingPanel);
+}
+
+function showPolygonRatingPanel(areaFeature) {
+  if (!polygonRatingPanel || !ratingPolygonNameEl || !polygonRatingBodyEl || !areaFeature) return;
+
+  const analysis = surveyAreaAnalysisByFeature.get(areaFeature) || computePolygonAnalysis(areaFeature);
+  const zoneName = areaFeature.get('zoneName') || 'Poligon Survei';
+  ratingPolygonNameEl.textContent = zoneName;
+
+  const conditionBarColor = analysis.kondisiPersen >= 75
+    ? 'bg-success'
+    : analysis.kondisiPersen >= 50
+      ? 'bg-warning'
+      : 'bg-danger';
+
+  const panjangText = analysis.panjangJalanKm !== null
+    ? `${analysis.panjangJalanKm} km`
+    : 'Belum terukur';
+  const panjangSub = analysis.panjangJalanKm !== null
+    ? `${Math.round(analysis.panjangJalanKm * 1000).toLocaleString('id-ID')} meter ruas survei`
+    : 'Tidak ada segmen jalan';
+
+  const ukuranText = analysis.lebarJalanM !== null
+    ? `${analysis.lebarJalanM} meter`
+    : '-';
+  const ukuranSub = analysis.ukuranJalan !== '-' ? analysis.ukuranJalan : 'Ukuran jalan belum tercatat';
+
+  const pohonText = analysis.adaPohon ? `Ada (${analysis.pohonCount} pohon)` : 'Tidak Ada';
+  const pohonSub = analysis.adaPohon
+    ? 'Tersedia vegetasi / RTH di poligon ini'
+    : 'Belum ada titik pohon / RTH tercatat';
+
+  polygonRatingBodyEl.innerHTML = `
+    <div class="rating-summary-box">
+      <div class="d-flex align-items-center justify-content-between mb-1">
+        <div class="rating-stars">${renderStarIconsHtml(analysis.rating)}</div>
+        <span class="badge ${analysis.ratingBadgeClass}">${analysis.ratingLabel}</span>
+      </div>
+      <div class="d-flex align-items-baseline justify-content-between">
+        <div>
+          <span class="fs-4 fw-bold text-dark">${analysis.rating.toFixed(1)}</span>
+          <span class="text-muted small">/ 5.0</span>
+        </div>
+        <div class="text-end">
+          <span class="small fw-semibold text-dark">Skor ${analysis.score}/100</span>
+          <div>
+            <span class="badge ${analysis.handlingStatus === 'critical' ? 'bg-danger' : 'bg-success'}" style="font-size:0.68rem;">
+              Status: ${analysis.handlingStatus === 'critical' ? 'Kritis' : 'Normal'}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rating-metric-grid">
+      <div class="rating-metric-item">
+        <div class="rating-metric-label"><i class="bi bi-rulers text-primary me-1"></i>Panjang Jalan</div>
+        <div class="rating-metric-value">${panjangText}</div>
+        <div class="rating-metric-sub">${panjangSub}</div>
+      </div>
+
+      <div class="rating-metric-item">
+        <div class="rating-metric-label"><i class="bi bi-arrows-expand-vertical text-info me-1"></i>Ukuran Jalan</div>
+        <div class="rating-metric-value">${ukuranText}</div>
+        <div class="rating-metric-sub">${ukuranSub}</div>
+      </div>
+
+      <div class="rating-metric-item full-span">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="rating-metric-label mb-0"><i class="bi bi-speedometer2 text-warning me-1"></i>Kondisi Jalan</div>
+          <span class="fw-bold small">${analysis.kondisiPersen}% · ${analysis.kondisiLabel}</span>
+        </div>
+        <div class="progress" style="height: 7px;">
+          <div
+            class="progress-bar ${conditionBarColor}"
+            role="progressbar"
+            style="width: ${analysis.kondisiPersen}%"
+            aria-valuenow="${analysis.kondisiPersen}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          ></div>
+        </div>
+      </div>
+
+      <div class="rating-metric-item full-span">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="rating-metric-label"><i class="bi bi-tree-fill text-success me-1"></i>Keberadaan Pohon / RTH</div>
+            <div class="rating-metric-value ${analysis.adaPohon ? 'text-success' : 'text-danger'}">${pohonText}</div>
+            <div class="rating-metric-sub">${pohonSub}</div>
+          </div>
+          <span class="badge ${analysis.adaPohon ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary'}">
+            ${analysis.adaPohon ? 'Ada Pohon' : 'Tidak Ada'}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-top pt-2">
+      <div class="rating-metric-label mb-2">Sebaran Titik Survei (${analysis.total} titik)</div>
+      <div class="d-flex flex-wrap gap-1">
+        <span class="badge bg-light text-dark border">Jalan Bagus: ${analysis.counts.jalan_bagus}</span>
+        <span class="badge bg-light text-dark border">Jalan Rusak: ${analysis.counts.jalan_rusak}</span>
+        <span class="badge bg-light text-dark border">Sampah: ${analysis.counts.sampah}</span>
+        <span class="badge bg-light text-dark border">Drainase: ${analysis.counts.drainase}</span>
+        <span class="badge bg-light text-dark border">Pohon: ${analysis.counts.pohon}</span>
+      </div>
+    </div>
+  `;
+
+  if (mapStageEl && mapStageEl.clientWidth < 580) {
+    setLegendCollapsed(true);
+  }
+
+  polygonRatingPanel.classList.add('open');
+  polygonRatingPanel.setAttribute('aria-hidden', 'false');
+}
+
+function findSurveyAreaForCoordinate(coordinate) {
+  if (!coordinate) return null;
+  return surveyAreaFeatures.find(areaFeature =>
+    areaFeature.getGeometry().intersectsCoordinate(coordinate)
+  ) || null;
+}
+
 // ============================================================
 // 10. EVENT INTERAKSI KLIK & HOVER PETA
 // ============================================================
 map.on('singleclick', function (evt) {
-  const feature = map.forEachFeatureAtPixel(evt.pixel, feat => feat, { hitTolerance: 10 });
+  const feature = getFeatureAtPixel(evt.pixel, 16);
 
   if (feature) {
     const geometry = feature.getGeometry();
@@ -400,16 +777,43 @@ map.on('singleclick', function (evt) {
       const time = feature.get('timestamp');
       const alt = feature.get('altitude');
       const styleUrl = feature.get('styleUrl');
-      const iconSrc = gisLogo[styleUrl] || floodIconUrl;
+      const iconSrc = gisLogo[styleUrl] || gisLogo['#style1'];
+      const foto = feature.get('foto');
+      const panjangJalanKm = feature.get('panjangJalanKm');
+      const lebarJalanM = feature.get('lebarJalanM');
+      const ukuranJalan = feature.get('ukuranJalan');
+      const kondisiPersen = feature.get('kondisiPersen');
+      const kondisiLabel = feature.get('kondisiLabel');
+      const containingArea = findSurveyAreaForCoordinate(coordinates);
+      const areaAnalysis = containingArea
+        ? (surveyAreaAnalysisByFeature.get(containingArea) || computePolygonAnalysis(containingArea))
+        : null;
+
+      if (containingArea) {
+        showPolygonRatingPanel(containingArea);
+      }
+
+      const roadDetailsHtml = panjangJalanKm !== null
+        ? `
+          <div class="bg-light border rounded p-2 mb-2 small">
+            <div><strong>Panjang Jalan:</strong> ${panjangJalanKm} km (${Math.round(panjangJalanKm * 1000).toLocaleString('id-ID')} m)</div>
+            <div><strong>Ukuran Jalan:</strong> ${lebarJalanM ?? '-'} m (${ukuranJalan || '-'})</div>
+            <div><strong>Kondisi:</strong> ${kondisiPersen ?? '-'}% (${kondisiLabel || '-'})</div>
+            ${areaAnalysis ? `<div><strong>Pohon di Poligon:</strong> ${areaAnalysis.adaPohon ? `Ada (${areaAnalysis.pohonCount} titik)` : 'Tidak Ada'}</div>` : ''}
+          </div>
+        `
+        : '';
 
       contentHtml = `
         <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
-          <img src="${iconSrc}" width="28" height="28" alt="icon" />
+          <img src="${iconSrc}" width="26" height="32" style="object-fit:contain;" alt="icon" />
           <div>
             <h6 class="mb-0 fw-bold">Survei: ${nama}</h6>
             <small class="text-primary fw-semibold">${deskripsi}</small>
           </div>
         </div>
+        ${foto ? `<a href="${foto}" target="_blank" rel="noopener"><img src="${foto}" alt="Foto survei ${nama}" loading="lazy" onerror="this.closest('a').style.display='none'" class="d-block mx-auto mb-2 rounded" style="max-height:240px;width:auto;max-width:100%;" /></a>` : ''}
+        ${roadDetailsHtml}
         <p class="mb-1"><strong>Waktu Survei:</strong> ${time ? time.replace('T', ' ') : '-'}</p>
         <p class="mb-1"><strong>Ketinggian:</strong> ${alt !== null ? alt + ' mdpl' : '-'}</p>
         <div class="mt-2 pt-2 border-top">
@@ -419,34 +823,7 @@ map.on('singleclick', function (evt) {
         </div>
       `;
     }
-    // B. DATA TITIK BANJIR
-    else if (feature.get('Nama_Pemetaan') || feature.get('Jumlah_Korban') !== undefined) {
-      const nama = feature.get('Nama_Pemetaan') || 'Lokasi Banjir';
-      const korban = Number(feature.get('Jumlah_Korban') || 0);
-
-      let badgeRisk = 'bg-warning text-dark';
-      let statusRisk = 'Risiko Sedang';
-      if (korban >= 200) {
-        badgeRisk = 'bg-danger text-white';
-        statusRisk = 'Bahaya Kritis (Prioritas 1)';
-      } else if (korban < 100) {
-        badgeRisk = 'bg-secondary text-white';
-        statusRisk = 'Risiko Rendah';
-      }
-
-      contentHtml = `
-        <div class="mb-2 pb-2 border-bottom">
-          <span class="badge ${badgeRisk} mb-1">${statusRisk}</span>
-          <h6 class="mb-0 fw-bold"><i class="bi bi-water text-danger me-1"></i> ${nama}</h6>
-        </div>
-        <p class="mb-1"><strong>Jumlah Korban Terdampak:</strong> <span class="badge bg-danger fs-6">${korban} Jiwa</span></p>
-        <p class="mb-1"><strong>Koordinat:</strong> ${feature.get('Y')}, ${feature.get('X')}</p>
-        <div class="alert alert-light border small mt-2 mb-0 py-2">
-          <strong>Rekomendasi Spasial:</strong> ${korban >= 150 ? 'Pembangunan tanggul & siaga logistik evakuasi darurat.' : 'Pemantauan debit air musiman.'}
-        </div>
-      `;
-    }
-    // C. DATA POLYLINE RUTE SURVEI & DRAINASE
+    // B. DATA POLYLINE RUTE SURVEI & DRAINASE
     else if (feature.get('nama') && feature.get('tipe')) {
       contentHtml = `
         <div class="mb-2 pb-2 border-bottom">
@@ -458,27 +835,17 @@ map.on('singleclick', function (evt) {
         <p class="mb-1"><strong>Status:</strong> ${feature.get('status_kelayakan')}</p>
       `;
     }
-    // D. DATA BUFFER ANALISIS SPASIAL
-    else if (feature.get('nama_zona')) {
-      const risk = feature.get('tingkat_risiko');
-      const badge = risk === 'Tinggi' ? 'bg-danger' : (risk === 'Sedang' ? 'bg-warning text-dark' : 'bg-success');
-      contentHtml = `
-        <div class="mb-2 pb-2 border-bottom">
-          <span class="badge ${badge} mb-1">Zona Buffer: ${risk}</span>
-          <h6 class="mb-0 fw-bold">${feature.get('nama_zona')}</h6>
-        </div>
-        <p class="mb-1"><strong>Radius Buffer:</strong> ${feature.get('radius_analisis')}</p>
-        <p class="mb-1"><strong>Skor Kerentanan:</strong> ${feature.get('skor_kerentanan')}/100</p>
-        <div class="alert alert-info border small mt-2 mb-0 py-2">
-          <strong>Arahan Keputusan:</strong><br>${feature.get('rekomendasi_keputusan')}
-        </div>
-      `;
+    // C. WILAYAH ANALISIS KML -> TAMPILKAN PANEL RATING DI SEBELAH KANAN
+    else if (feature.get('zoneName')) {
+      showPolygonRatingPanel(feature);
+      popupOverlay.setPosition(undefined);
+      return;
     }
-    // E. BATAS KABUPATEN
+    // D. BATAS KOTA PEKANBARU
     else if (feature.get('Kabupaten')) {
       contentHtml = `
         <h6 class="mb-1 fw-bold"><i class="bi bi-geo-alt-fill text-primary"></i> ${feature.get('Kabupaten')}</h6>
-        <p class="mb-1 text-muted">Provinsi Riau, Indonesia</p>
+        <p class="mb-1 text-muted">Kota Pekanbaru, Provinsi Riau, Indonesia</p>
         <p class="mb-0 small">Kode Wilayah: ${feature.get('FID')}</p>
       `;
     } else {
@@ -501,12 +868,12 @@ map.on('pointermove', function (evt) {
   }
 
   const pixel = map.getEventPixel(evt.originalEvent);
-  const feature = map.forEachFeatureAtPixel(pixel, feat => feat, { hitTolerance: 6 });
+  const feature = getFeatureAtPixel(pixel, 10);
 
   // Update hover badge
   if (feature) {
     map.getTargetElement().style.cursor = 'pointer';
-    const label = feature.get('name') || feature.get('Nama_Pemetaan') || feature.get('Kabupaten') || feature.get('nama_zona') || feature.get('nama');
+    const label = feature.get('name') || feature.get('zoneName') || feature.get('Nama_Pemetaan') || feature.get('Kabupaten') || feature.get('nama');
     if (label) {
       hoverBadge.style.display = 'block';
       hoverBadge.innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i> ${label}`;
@@ -514,7 +881,7 @@ map.on('pointermove', function (evt) {
       hoverBadge.style.display = 'none';
     }
 
-    // Highlight polygon kabupaten jika disentuh kursor
+    // Highlight batas administrasi Kota Pekanbaru saat disentuh kursor
     if (feature.get('Kabupaten') && feature !== currentHighlightedFeature) {
       highlightOverlay.getSource().clear();
       highlightOverlay.getSource().addFeature(feature);
@@ -532,29 +899,23 @@ map.on('pointermove', function (evt) {
 
 // ============================================================
 // 11. FILTERING DATA SPASIAL (REQUIREMENT #2)
-// Checkbox & List Box Filter Kategori Survei, Status, Banjir
+// Checkbox & List Box Filter Kategori Survei dan Lokasi
 // ============================================================
 const filterSurveyAllCheckbox = document.getElementById('filter-survey-all');
 const surveyCategoryCheckboxes = document.querySelectorAll('.filter-survey-category');
-const urgencySelect = document.getElementById('select-urgency-filter');
-const floodSeverityCheckboxes = document.querySelectorAll('.filter-flood-severity');
+const surveyAreaSelect = document.getElementById('select-survey-area');
 const searchInput = document.getElementById('search-input');
 const clearSearchBtn = document.getElementById('btn-clear-search');
 const resetFiltersBtn = document.getElementById('btn-reset-filters');
 
 const counterSurveyEl = document.getElementById('counter-survey');
-const counterFloodEl = document.getElementById('counter-flood');
+const statSurveyPointsEl = document.getElementById('stat-survey-points');
 
 function updateSurveyCounter() {
   const currentCount = gisDataSource.getFeatures().length;
   const totalCount = allGisFeatures.length;
   if (counterSurveyEl) counterSurveyEl.textContent = `${currentCount} / ${totalCount}`;
-}
-
-function updateFloodCounter() {
-  const currentCount = banjirSource.getFeatures().length;
-  const totalCount = allBanjirFeatures.length;
-  if (counterFloodEl) counterFloodEl.textContent = `${currentCount} / ${totalCount}`;
+  if (statSurveyPointsEl) statSurveyPointsEl.textContent = totalCount;
 }
 
 function applySpatialFilters() {
@@ -565,7 +926,14 @@ function applySpatialFilters() {
     .filter(cb => cb.checked)
     .map(cb => cb.value);
 
-  const urgencyVal = urgencySelect.value; // 'all', 'critical', 'normal'
+  const selectedAreaName = surveyAreaSelect.value;
+
+  const selectedSurveyAreas = surveyAreaFeatures.filter(areaFeature => {
+    return selectedAreaName === '' || areaFeature.get('zoneName') === selectedAreaName;
+  });
+
+  surveyAreasSource.clear();
+  surveyAreasSource.addFeatures(selectedSurveyAreas);
 
   const filteredGis = allGisFeatures.filter(feature => {
     const kat = feature.get('kategoriCode');
@@ -575,11 +943,12 @@ function applySpatialFilters() {
     // Cek kategori checkbox
     if (!selectedCategories.includes(kat)) return false;
 
-    // Cek urgensi analisis list box
-    if (urgencyVal === 'critical') {
-      if (!['jalan_rusak', 'sampah', 'drainase'].includes(kat)) return false;
-    } else if (urgencyVal === 'normal') {
-      if (!['jalan_bagus', 'pohon'].includes(kat)) return false;
+    // Status ditentukan dari poligon yang mencakup titik survei.
+    if (selectedAreaName !== '') {
+      const pointGeometry = feature.getGeometry();
+      if (!pointGeometry || !selectedSurveyAreas.some(areaFeature =>
+        areaFeature.getGeometry().intersectsCoordinate(pointGeometry.getCoordinates())
+      )) return false;
     }
 
     // Cek teks pencarian
@@ -594,31 +963,6 @@ function applySpatialFilters() {
   gisDataSource.addFeatures(filteredGis);
   updateSurveyCounter();
 
-  // 2. FILTER DATA BANJIR (BERDASARKAN TINGKAT KORBAN / ANALISIS DATA)
-  const selectedSeverities = Array.from(floodSeverityCheckboxes)
-    .filter(cb => cb.checked)
-    .map(cb => cb.value);
-
-  const filteredFlood = allBanjirFeatures.filter(feature => {
-    const korban = Number(feature.get('Jumlah_Korban') || 0);
-    const nama = (feature.get('Nama_Pemetaan') || '').toLowerCase();
-
-    let sev = 'low';
-    if (korban >= 200) sev = 'high';
-    else if (korban >= 100) sev = 'medium';
-
-    if (!selectedSeverities.includes(sev)) return false;
-
-    if (query) {
-      if (!nama.includes(query)) return false;
-    }
-
-    return true;
-  });
-
-  banjirSource.clear();
-  banjirSource.addFeatures(filteredFlood);
-  updateFloodCounter();
 }
 
 // Event Listeners Filter Survei
@@ -637,10 +981,16 @@ surveyCategoryCheckboxes.forEach(cb => {
   });
 });
 
-urgencySelect.addEventListener('change', applySpatialFilters);
+surveyAreaSelect.addEventListener('change', () => {
+  if (surveyAreaSelect.value === '') {
+    applySpatialFilters();
+    return;
+  }
 
-floodSeverityCheckboxes.forEach(cb => {
-  cb.addEventListener('change', applySpatialFilters);
+  const selectedArea = surveyAreaFeatures.find(
+    areaFeature => areaFeature.get('zoneName') === surveyAreaSelect.value
+  );
+  if (selectedArea) focusSurveyArea(selectedArea);
 });
 
 searchInput.addEventListener('input', applySpatialFilters);
@@ -654,24 +1004,25 @@ resetFiltersBtn.addEventListener('click', () => {
   searchInput.value = '';
   filterSurveyAllCheckbox.checked = true;
   surveyCategoryCheckboxes.forEach(cb => (cb.checked = true));
-  urgencySelect.value = 'all';
-  floodSeverityCheckboxes.forEach(cb => (cb.checked = true));
+  surveyAreaSelect.value = '';
   applySpatialFilters();
+  closePolygonRatingPanel();
 });
 
 // ============================================================
 // 12. KONTROL VISIBILITAS 5 LAYER (REQUIREMENT #5)
 // ============================================================
-document.getElementById('layer-kab-riau').addEventListener('change', function () {
-  kabRiauLayer.setVisible(this.checked);
+document.getElementById('layer-pekanbaru').addEventListener('change', function () {
+  pekanbaruBoundaryLayer.setVisible(this.checked);
 });
 
-// Opsi kontrol visibilitas layer banjir disembunyikan
-/*
-document.getElementById('layer-banjir').addEventListener('change', function () {
-  banjirLayer.setVisible(this.checked);
+document.getElementById('layer-map-shp').addEventListener('change', function () {
+  shapefileLayer.setVisible(this.checked);
 });
-*/
+
+document.getElementById('layer-survey-areas').addEventListener('change', function () {
+  surveyAreasLayer.setVisible(this.checked);
+});
 
 document.getElementById('layer-gis-survey').addEventListener('change', function () {
   gisDataLayer.setVisible(this.checked);
@@ -679,10 +1030,6 @@ document.getElementById('layer-gis-survey').addEventListener('change', function 
 
 document.getElementById('layer-polyline').addEventListener('change', function () {
   polylineLayer.setVisible(this.checked);
-});
-
-document.getElementById('layer-buffer-analysis').addEventListener('change', function () {
-  bufferAnalysisLayer.setVisible(this.checked);
 });
 
 // Basemap Switcher
@@ -697,26 +1044,18 @@ document.querySelectorAll('input[name="basemap-choice"]').forEach(radio => {
 // ============================================================
 // 13. QUICK MAP TOOLS
 // ============================================================
-document.getElementById('btn-zoom-riau').addEventListener('click', () => {
-  map.getView().animate({
-    center: fromLonLat([101.55, 0.50]),
-    zoom: 8,
-    duration: 800
-  });
-});
-
 document.getElementById('btn-zoom-pku').addEventListener('click', () => {
   map.getView().animate({
-    center: fromLonLat([101.455, 0.528]),
-    zoom: 14,
+    center: fromLonLat([101.455, 0.520]),
+    zoom: 13.8,
     duration: 800
   });
 });
 
 document.getElementById('btn-reset-map-view').addEventListener('click', () => {
   map.getView().animate({
-    center: fromLonLat([101.4477, 0.5070]),
-    zoom: 12.5,
+    center: fromLonLat([101.455, 0.520]),
+    zoom: 12.8,
     duration: 800
   });
 });
@@ -795,6 +1134,43 @@ document.getElementById('btn-back-to-home').addEventListener('click', () => {
   switchView('view-home');
 });
 
+function focusSurveyArea(areaFeature) {
+  const analysis = surveyAreaAnalysisByFeature.get(areaFeature);
+  if (!areaFeature || !analysis) return;
+
+  surveyAreaSelect.value = areaFeature.get('zoneName');
+  applySpatialFilters();
+  surveyAreasLayer.setVisible(true);
+  document.getElementById('layer-survey-areas').checked = true;
+  gisDataLayer.setVisible(true);
+  document.getElementById('layer-gis-survey').checked = true;
+  switchView('view-map');
+
+  setTimeout(() => {
+    const geometry = areaFeature.getGeometry();
+    map.updateSize();
+    map.getView().fit(geometry.getExtent(), {
+      padding: [64, 64, 64, 64],
+      maxZoom: 16,
+      duration: 700
+    });
+
+    popupOverlay.setPosition(undefined);
+    showPolygonRatingPanel(areaFeature);
+  }, 100);
+}
+
+pointInPolygonTableBody.addEventListener('click', event => {
+  const target = event.target instanceof Element
+    ? event.target.closest('.btn-focus-survey-area')
+    : null;
+  if (!target) return;
+
+  const areaIndex = Number(target.dataset.areaIndex);
+  const areaFeature = surveyAreaFeatures[areaIndex];
+  if (areaFeature) focusSurveyArea(areaFeature);
+});
+
 // Tombol zoom to feature dari tabel matriks keputusan
 document.querySelectorAll('.btn-zoom-feature').forEach(btn => {
   btn.addEventListener('click', function () {
@@ -817,7 +1193,7 @@ document.querySelectorAll('.btn-zoom-feature').forEach(btn => {
           <span class="badge bg-danger mb-1">Fokus Keputusan Spasial</span>
           <h6 class="fw-bold mb-1">${title}</h6>
         </div>
-        <p class="small text-muted mb-0">Lokasi prioritas penanganan mitigasi banjir & infrastruktur.</p>
+        <p class="small text-muted mb-0">Lokasi rekomendasi penanganan infrastruktur.</p>
       `;
       popupOverlay.setPosition(fromLonLat([lon, lat]));
     }, 200);

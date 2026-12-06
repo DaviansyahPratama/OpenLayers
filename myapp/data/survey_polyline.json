@@ -91,12 +91,12 @@
       "properties": {
         "id": "PL-03",
         "nama": "Rute Alternatif Jalur Evakuasi Cepat (Siak Bypass)",
-        "tipe": "Jalur Evakuasi Bebas Banjir",
+        "tipe": "Jalur Alternatif Survei",
         "kategori": "Evakuasi",
         "kondisi": "Bagus & Aspal Mulus",
         "panjang_km": 4.15,
-        "keterangan": "Rute evakuasi darurat menuju dataran lebih tinggi jika terjadi luapan sungai",
-        "status_kelayakan": "Sangat Layak / Siaga 1"
+        "keterangan": "Rute alternatif untuk menghubungkan beberapa lokasi survei",
+        "status_kelayakan": "Layak"
       },
       "geometry": {
         "type": "LineString",

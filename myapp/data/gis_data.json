@@ -4,55 +4,85 @@
     "timestamp": "2026-10-01T12:30:43+07:00",
     "styleUrl": "#style1",
     "description": "Jalan Bagus",
+    "panjang_jalan_km": 1.1,
+    "lebar_jalan_m": 7.0,
+    "ukuran_jalan": "Lebar (2 Lajur)",
+    "kondisi_persen": 85,
+    "kondisi_label": "Baik",
     "coordinates": {
       "longitude": 101.44218359664,
       "latitude": 0.525127076823263,
       "altitude": 11.9245609795172
-    }
+    },
+    "foto": "foto/A1.jpg"
   },
   {
     "name": "A3",
     "timestamp": "2026-10-01T12:43:55+07:00",
     "styleUrl": "#style2",
     "description": "Jalan Bergelombang, Tidak Rata",
+    "panjang_jalan_km": 0.95,
+    "lebar_jalan_m": 5.5,
+    "ukuran_jalan": "Sedang",
+    "kondisi_persen": 52,
+    "kondisi_label": "Rusak Ringan / Bergelombang",
     "coordinates": {
       "longitude": 101.456583995644,
       "latitude": 0.531705259577411,
       "altitude": 21.465864441261
-    }
+    },
+    "foto": "foto/A3.jpg"
   },
   {
     "name": "A4",
     "timestamp": "2026-10-01T12:49:00+07:00",
     "styleUrl": "#style2",
     "description": "Jalan Sempit dan Menanjak",
+    "panjang_jalan_km": 0.68,
+    "lebar_jalan_m": 3.5,
+    "ukuran_jalan": "Sempit",
+    "kondisi_persen": 45,
+    "kondisi_label": "Kurang Baik / Sempit & Menanjak",
     "coordinates": {
       "longitude": 101.462170540639,
       "latitude": 0.525222418019213,
       "altitude": 25.0
-    }
+    },
+    "foto": "foto/A4.jpg"
   },
   {
     "name": "A5",
     "timestamp": "2026-10-01T13:18:56+07:00",
     "styleUrl": "#style1",
     "description": "Jalan Bagus dan Lebar",
+    "panjang_jalan_km": 1.25,
+    "lebar_jalan_m": 8.0,
+    "ukuran_jalan": "Sangat Lebar (2 Lajur)",
+    "kondisi_persen": 90,
+    "kondisi_label": "Sangat Baik / Mulus",
     "coordinates": {
-      "longitude": 101.447722890532,
-      "latitude": 0.525997676005161,
+      "longitude": 101.452131,
+      "latitude": 0.510998,
       "altitude": 14.0
-    }
+    },
+    "foto": "foto/A5.jpg"
   },
   {
     "name": "A6",
     "timestamp": "2026-10-01T13:21:00+07:00",
     "styleUrl": "#style1",
-    "description": "Jembatan Siak IV",
+    "description": "Ruas Jalan",
+    "panjang_jalan_km": 1.45,
+    "lebar_jalan_m": 6.5,
+    "ukuran_jalan": "Sedang",
+    "kondisi_persen": 78,
+    "kondisi_label": "Cukup Baik",
     "coordinates": {
-      "longitude": 101.447669548247,
-      "latitude": 0.539574927536714,
+      "longitude": 101.468568,
+      "latitude": 0.506889,
       "altitude": 8.32365728136025
-    }
+    },
+    "foto": "foto/A6.jpg"
   },
   {
     "name": "T1",
@@ -63,7 +93,8 @@
       "longitude": 101.464084617444,
       "latitude": 0.521266661365431,
       "altitude": 13.1138683993593
-    }
+    },
+    "foto": "foto/T1.jpg"
   },
   {
     "name": "T2",
@@ -74,7 +105,8 @@
       "longitude": 101.466623552586,
       "latitude": 0.510823742966084,
       "altitude": 7.03452532209644
-    }
+    },
+    "foto": "foto/T2.jpg"
   },
   {
     "name": "T3",
@@ -85,7 +117,8 @@
       "longitude": 101.468363955339,
       "latitude": 0.510672571230545,
       "altitude": 6.86302225490852
-    }
+    },
+    "foto": "foto/T3.jpg"
   },
   {
     "name": "T4",
@@ -96,7 +129,8 @@
       "longitude": 101.470025123318,
       "latitude": 0.510324722793619,
       "altitude": 9.98471478741536
-    }
+    },
+    "foto": "foto/T4.jpg"
   },
   {
     "name": "T5",
@@ -107,7 +141,8 @@
       "longitude": 101.470826406292,
       "latitude": 0.510250057107672,
       "altitude": 8.2444863093204
-    }
+    },
+    "foto": "foto/T5.jpg"
   },
   {
     "name": "T6",
@@ -118,7 +153,8 @@
       "longitude": 101.480235747843,
       "latitude": 0.498970177438245,
       "altitude": 6.0
-    }
+    },
+    "foto": "foto/T6.jpg"
   },
   {
     "name": "T7",
@@ -129,7 +165,8 @@
       "longitude": 101.465341693331,
       "latitude": 0.499854632749154,
       "altitude": 19.1563258799959
-    }
+    },
+    "foto": "foto/T7.jpg"
   },
   {
     "name": "T8",
@@ -140,7 +177,8 @@
       "longitude": 101.465508096949,
       "latitude": 0.503542040517946,
       "altitude": 14.2992191622827
-    }
+    },
+    "foto": "foto/T8.jpg"
   },
   {
     "name": "T9",
@@ -151,7 +189,8 @@
       "longitude": 101.464255763529,
       "latitude": 0.503211886517406,
       "altitude": 14.6792512959721
-    }
+    },
+    "foto": "foto/T9.jpg"
   },
   {
     "name": "T10",
@@ -162,7 +201,8 @@
       "longitude": 101.464281348855,
       "latitude": 0.504817412317406,
       "altitude": 19.3157674864767
-    }
+    },
+    "foto": "foto/T10.jpg"
   },
   {
     "name": "T11",
@@ -173,7 +213,8 @@
       "longitude": 101.461694966388,
       "latitude": 0.508292361195662,
       "altitude": 6.79375677521602
-    }
+    },
+    "foto": "foto/T11.jpg"
   },
   {
     "name": "T12",
@@ -184,7 +225,8 @@
       "longitude": 101.456659577157,
       "latitude": 0.51060634772545,
       "altitude": 14.8473372084841
-    }
+    },
+    "foto": "foto/T12.jpg"
   },
   {
     "name": "T13",
@@ -195,7 +237,8 @@
       "longitude": 101.456061857086,
       "latitude": 0.516001720739474,
       "altitude": 10.7790853537524
-    }
+    },
+    "foto": "foto/T13.jpg"
   },
   {
     "name": "T15",
@@ -206,7 +249,8 @@
       "longitude": 101.451482981111,
       "latitude": 0.515826299421283,
       "altitude": 25.3219873170967
-    }
+    },
+    "foto": "foto/T15.jpg"
   },
   {
     "name": "T16",
@@ -217,7 +261,8 @@
       "longitude": 101.451005576416,
       "latitude": 0.516631659991187,
       "altitude": 23.3918227716356
-    }
+    },
+    "foto": "foto/T16.jpg"
   },
   {
     "name": "T17",
@@ -228,7 +273,8 @@
       "longitude": 101.450933813718,
       "latitude": 0.514495979803189,
       "altitude": 16.3197486369638
-    }
+    },
+    "foto": "foto/T17.jpg"
   },
   {
     "name": "T18",
@@ -239,7 +285,8 @@
       "longitude": 101.435939902656,
       "latitude": 0.513599436390604,
       "altitude": 14.3997739676248
-    }
+    },
+    "foto": "foto/T18.jpg"
   },
   {
     "name": "T19",
@@ -250,7 +297,8 @@
       "longitude": 101.43732290687,
       "latitude": 0.512149854149057,
       "altitude": 19.0786997200139
-    }
+    },
+    "foto": "foto/T19.jpg"
   },
   {
     "name": "T20",
@@ -261,7 +309,8 @@
       "longitude": 101.442264235486,
       "latitude": 0.527081217721352,
       "altitude": 14.4946876640084
-    }
+    },
+    "foto": "foto/T20.jpg"
   },
   {
     "name": "T21",
@@ -272,7 +321,8 @@
       "longitude": 101.445143049722,
       "latitude": 0.532308713970409,
       "altitude": 11.3020422624821
-    }
+    },
+    "foto": "foto/T21.jpg"
   },
   {
     "name": "T22",
@@ -283,7 +333,8 @@
       "longitude": 101.448232887479,
       "latitude": 0.536723605706254,
       "altitude": 10.4357270820468
-    }
+    },
+    "foto": "foto/T22.jpg"
   },
   {
     "name": "T23",
@@ -294,7 +345,8 @@
       "longitude": 101.451605680505,
       "latitude": 0.537658637082251,
       "altitude": 8.86800686853053
-    }
+    },
+    "foto": "foto/T23.jpg"
   },
   {
     "name": "T24",
@@ -305,7 +357,8 @@
       "longitude": 101.457967515999,
       "latitude": 0.528235856229819,
       "altitude": 22.9660248309419
-    }
+    },
+    "foto": "foto/T24.jpg"
   },
   {
     "name": "T25",
@@ -316,7 +369,8 @@
       "longitude": 101.460740101088,
       "latitude": 0.528187837530322,
       "altitude": 16.0352220814911
-    }
+    },
+    "foto": "foto/T25.jpg"
   },
   {
     "name": "T26",
@@ -327,7 +381,8 @@
       "longitude": 101.468403861709,
       "latitude": 0.524868138676891,
       "altitude": 8.12052754582351
-    }
+    },
+    "foto": "foto/T26.jpg"
   },
   {
     "name": "T27",
@@ -338,7 +393,8 @@
       "longitude": 101.466248914969,
       "latitude": 0.524880085849172,
       "altitude": 2.28193464967734
-    }
+    },
+    "foto": "foto/T27.jpg"
   },
   {
     "name": "T28",
@@ -349,7 +405,8 @@
       "longitude": 101.464637485558,
       "latitude": 0.519799041155466,
       "altitude": 3.80781340747676
-    }
+    },
+    "foto": "foto/T28.jpg"
   },
   {
     "name": "T29",
@@ -360,28 +417,31 @@
       "longitude": 101.466446522171,
       "latitude": 0.515807250778748,
       "altitude": 19.0194817729632
-    }
+    },
+    "foto": "foto/T29.jpg"
   },
   {
     "name": "T30",
-    "timestamp": "2026-10-01T13:28:16+07:00",
+    "timestamp": "2026-10-01T14:28:02+07:00",
     "styleUrl": "#style5",
     "description": "Pohon",
     "coordinates": {
-      "longitude": 101.44275070112,
-      "latitude": 0.567187994502328,
-      "altitude": 8.08546499808424
-    }
+      "longitude": 101.452793,
+      "latitude": 0.505126,
+      "altitude": 17.2
+    },
+    "foto": "foto/T30.jpg"
   },
   {
     "name": "T31",
-    "timestamp": "2026-10-01T13:29:44+07:00",
+    "timestamp": "2026-10-01T14:31:27+07:00",
     "styleUrl": "#style3",
     "description": "Tempat Sampah",
     "coordinates": {
-      "longitude": 101.438327652345,
-      "latitude": 0.567751400188014,
-      "altitude": 8.18603451375589
-    }
+      "longitude": 101.446158,
+      "latitude": 0.508943,
+      "altitude": 9.1
+    },
+    "foto": "foto/T31.jpg"
   }
 ]

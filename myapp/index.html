@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/x-icon" href="https://openlayers.org/favicon.ico" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebGIS Riau - Pemetaan Kerentanan Banjir & Survei Spasial</title>
+  <title>WebGIS Pekanbaru - Survei Spasial Infrastruktur</title>
 
   <!-- Bootstrap 5 CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
@@ -20,7 +20,7 @@
     <div class="container-fluid px-3 px-md-4">
       <a class="navbar-brand" href="#" id="brand-link">
         <i class="bi bi-geo-alt-fill text-info"></i>
-        <span>WebGIS Riau</span>
+        <span>WebGIS Pekanbaru</span>
         <span class="brand-badge d-none d-sm-inline">Proyek 2 SIG</span>
       </a>
 
@@ -74,13 +74,10 @@
         <div class="badge bg-info text-dark px-3 py-2 rounded-pill mb-3 fw-semibold">
           <i class="bi bi-compass me-1"></i> Sistem Informasi Geografis Berbasis OpenLayers
         </div>
-        <h1 class="hero-title">
-          Pemetaan Kerentanan Banjir &amp; Survei Infrastruktur Wilayah Provinsi Riau
-        </h1>
+        <h1 class="hero-title">Pemetaan Survei Infrastruktur Wilayah Pekanbaru</h1>
         <p class="hero-subtitle">
           Platform WebGIS interaktif untuk visualisasi multi-layer spasial, penyaringan data multi-kriteria,
-          serta analisis spasial berbasis buffer dan proximity guna mendukung pengambilan keputusan mitigasi
-          bencana dan penataan infrastruktur lingkungan perkotaan.
+          serta analisis kondisi infrastruktur jalan, drainase, persampahan, dan ruang hijau.
         </p>
         <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
           <button class="btn btn-primary hero-cta-btn" id="btn-hero-open-map">
@@ -98,26 +95,20 @@
       <div class="row g-3">
         <div class="col-6 col-md-3">
           <div class="stat-box" style="border-left-color: #0d6efd;">
-            <div class="stat-number">12</div>
-            <div class="stat-label">Kabupaten / Kota Riau (Polygon)</div>
+            <div class="stat-number">1</div>
+            <div class="stat-label">Batas Kota Pekanbaru (Polygon)</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="stat-box" style="border-left-color: #dc3545;">
-            <div class="stat-number">50</div>
-            <div class="stat-label">Titik Lokasi Bencana Banjir (Point)</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="stat-box" style="border-left-color: #198754;">
-            <div class="stat-number">35</div>
-            <div class="stat-label">Titik Survei Lapangan (Point SVG)</div>
+            <div class="stat-number" id="stat-survey-points">55</div>
+            <div class="stat-label">Titik Lokasi Survei Infrastruktur</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="stat-box" style="border-left-color: #6f42c1;">
-            <div class="stat-number">5</div>
-            <div class="stat-label">Layer Data Spasial &amp; Buffer Analisis</div>
+            <div class="stat-number">4</div>
+            <div class="stat-label">Layer Data Spasial</div>
           </div>
         </div>
       </div>
@@ -131,15 +122,11 @@
             <span class="text-primary fw-bold text-uppercase small">Profil &amp; Latar Belakang</span>
             <h2 class="fw-bold mt-1 mb-3">Tujuan Proyek &amp; Studi Kasus Wilayah</h2>
             <p class="text-secondary leading-relaxed">
-              Provinsi Riau merupakan salah satu wilayah di Pulau Sumatera yang memiliki kerentanan tinggi terhadap
-              bencana hidrometeorologi, terutama genangan banjir musiman di sepanjang daerah aliran sungai (DAS)
-              seperti Sungai Siak dan Kampar.
+              Peta ini berfokus pada data survei infrastruktur di Kota Pekanbaru, Provinsi Riau.
             </p>
             <p class="text-secondary leading-relaxed">
-              Sistem WebGIS ini dikembangkan untuk mengintegrasikan <strong>data sebaran bencana banjir</strong> skala
-              provinsi dengan <strong>data hasil survei spasial terperinci</strong> di Kota Pekanbaru (mencakup
-              kondisi jalan, saluran drainase, penumpukan sampah, dan pohon/RTH). Dengan memadukan kedua tingkatan data
-              ini, sistem mampu menghasilkan keputusan berbasis spasial (Spatial Decision Support System) yang presisi.
+              Data yang ditampilkan mencakup kondisi jalan, saluran drainase, tempat sampah, dan pohon/RTH.
+              Pilih titik pada peta untuk melihat informasi surveinya.
             </p>
             <div class="d-flex gap-3 mt-4">
               <div class="d-flex align-items-center gap-2">
@@ -148,7 +135,7 @@
               </div>
               <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                <span class="small fw-semibold">Analisis Buffer Spasial Otomatis</span>
+                <span class="small fw-semibold">Titik Lokasi Interaktif</span>
               </div>
             </div>
           </div>
@@ -163,24 +150,24 @@
               <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                 <div>
                   <span class="badge layer-badge-polygon me-2">Polygon</span>
-                  <strong>Batas Administrasi Kabupaten/Kota Riau</strong>
-                  <div class="text-muted mt-1">Visualisasi tematik batas wilayah &amp; kode administrasi provinsi.</div>
+                  <strong>Batas Administrasi Kota Pekanbaru</strong>
+                  <div class="text-muted mt-1">Batas kota Pekanbaru sebagai wilayah studi.</div>
                 </div>
                 <i class="bi bi-geo-alt text-primary fs-5"></i>
               </li>
               <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                 <div>
-                  <span class="badge layer-badge-point me-2">Point (Graduated)</span>
-                  <strong>Titik Persebaran Banjir Riau</strong>
-                  <div class="text-muted mt-1">Visualisasi graduated symbol sebanding dengan jumlah korban terdampak.</div>
+                  <span class="badge layer-badge-polygon me-2">Polygon (KML)</span>
+                  <strong>Wilayah Analisis Survei</strong>
+                  <div class="text-muted mt-1">Poligon wilayah untuk menghitung sebaran titik survei.</div>
                 </div>
-                <i class="bi bi-water text-danger fs-5"></i>
+                <i class="bi bi-bounding-box text-primary fs-5"></i>
               </li>
               <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                 <div>
                   <span class="badge layer-badge-point me-2">Point (Custom Icon)</span>
                   <strong>Data Hasil Survei GIS Lapangan</strong>
-                  <div class="text-muted mt-1">Titik kondisi jalan, drainase, TPS sampah liar, dan pohon resapan.</div>
+                  <div class="text-muted mt-1">Titik lokasi jalan, drainase, tempat sampah, dan pohon/RTH.</div>
                 </div>
                 <i class="bi bi-pin-map text-success fs-5"></i>
               </li>
@@ -188,17 +175,9 @@
                 <div>
                   <span class="badge layer-badge-line me-2">Polyline</span>
                   <strong>Jaringan Rute Survei &amp; Drainase</strong>
-                  <div class="text-muted mt-1">Jalur koridor jalan, saluran drainase primer, dan rute evakuasi darurat.</div>
+                  <div class="text-muted mt-1">Jalur koridor survei dan saluran drainase primer.</div>
                 </div>
                 <i class="bi bi-bezier2 text-warning fs-5"></i>
-              </li>
-              <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
-                <div>
-                  <span class="badge layer-badge-analysis me-2">Polygon Buffer</span>
-                  <strong>Zona Buffer Analisis Spasial</strong>
-                  <div class="text-muted mt-1">Buffer zona bahaya 1.5 km &amp; 3 km serta rekomendasi intervensi.</div>
-                </div>
-                <i class="bi bi-bullseye text-purple fs-5"></i>
               </li>
             </ul>
           </div>
@@ -223,8 +202,7 @@
             </div>
             <h5 class="fw-bold mb-2">Filterisasi Interaktif Data</h5>
             <p class="text-secondary small mb-0">
-              Penyaringan data spasial hasil survei dan titik banjir menggunakan checkbox dan list box berdasarkan
-              kategori infrastruktur, tingkat risiko korban, serta status urgensi penanganan secara real-time.
+              Penyaringan titik lokasi berdasarkan kategori infrastruktur dan status penanganan secara real-time.
             </p>
           </div>
         </div>
@@ -237,8 +215,7 @@
             </div>
             <h5 class="fw-bold mb-2">Visualisasi Simbologi Dinamis</h5>
             <p class="text-secondary small mb-0">
-              Penerapan graduated symbol (perbedaan ukuran lingkaran point banjir proporsional), icon SVG custom untuk
-              tiap jenis survei, styling polyline rute jalan &amp; drainase, serta pewarnaan choropleth poligon kabupaten.
+              Ikon SVG untuk kategori survei, styling rute, dan warna berbeda untuk setiap poligon kelurahan.
             </p>
           </div>
         </div>
@@ -251,8 +228,7 @@
             </div>
             <h5 class="fw-bold mb-2">Analisis Spasial Keputusan</h5>
             <p class="text-secondary small mb-0">
-              Buffer analysis untuk zonasi radius dampak bahaya banjir (1.5 km dan 3 km), proximity analisis keterkaitan
-              sampah dan drainase tersumbat, serta matriks arahan kebijakan penanganan bagi instansi terkait.
+              Evaluasi lokasi survei untuk membantu menentukan prioritas perbaikan jalan, drainase, persampahan, dan ruang hijau.
             </p>
           </div>
         </div>
@@ -264,25 +240,6 @@
        VIEW 2: MAP VIEW (WEBGIS INTERACTIVE EXPLORER)
   ============================================================ -->
   <section id="view-map" class="app-view">
-    <!-- TOGGLE SIDEBAR BUTTON (MOBILE / COLLAPSED) -->
-    <button class="sidebar-toggle-btn" id="btn-toggle-sidebar" title="Buka/Tutup Panel Kontrol">
-      <i class="bi bi-layout-sidebar-inset"></i>
-      <span class="d-none d-sm-inline">Panel Kontrol</span>
-    </button>
-
-    <!-- QUICK TOOL BUTTONS (FLOATING ON MAP) -->
-    <div class="map-quick-tools">
-      <button class="quick-tool-btn" id="btn-zoom-riau" title="Fokus ke Seluruh Provinsi Riau">
-        <i class="bi bi-globe-asia-australia text-primary"></i> Riau
-      </button>
-      <button class="quick-tool-btn" id="btn-zoom-pku" title="Fokus ke Area Survei Pekanbaru">
-        <i class="bi bi-crosshair text-danger"></i> Pekanbaru
-      </button>
-      <button class="quick-tool-btn" id="btn-reset-map-view" title="Reset Tampilan Peta">
-        <i class="bi bi-arrow-counterclockwise"></i> Reset View
-      </button>
-    </div>
-
     <!-- MAP SIDEBAR / CONTROL PANEL -->
     <aside class="map-sidebar" id="map-sidebar">
       <div class="sidebar-header">
@@ -299,19 +256,14 @@
 
       <!-- TABS DALAM SIDEBAR -->
       <ul class="nav nav-tabs sidebar-nav-tabs px-3 pt-2 bg-light border-bottom">
-        <li class="nav-item">
-          <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-filter">
+        <li class="nav-item flex-fill">
+          <button class="nav-link active w-100" data-bs-toggle="tab" data-bs-target="#tab-filter">
             <i class="bi bi-funnel"></i> Filter Data
           </button>
         </li>
-        <li class="nav-item">
-          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-layers">
+        <li class="nav-item flex-fill">
+          <button class="nav-link w-100" data-bs-toggle="tab" data-bs-target="#tab-layers">
             <i class="bi bi-layers"></i> Kontrol Layer
-          </button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-legend">
-            <i class="bi bi-card-list"></i> Legenda
           </button>
         </li>
       </ul>
@@ -343,7 +295,7 @@
           <div class="control-section">
             <div class="control-title">
               <span><i class="bi bi-geo-alt-fill text-success me-1"></i> Kategori Data Survei</span>
-              <span class="badge bg-secondary" id="counter-survey">35 / 35</span>
+              <span class="badge bg-secondary" id="counter-survey">55 / 55</span>
             </div>
 
             <div class="form-check mb-2">
@@ -357,82 +309,51 @@
               <div class="form-check mb-1">
                 <input class="form-check-input filter-survey-category" type="checkbox" value="jalan_bagus" id="cat-jalan-bagus" checked />
                 <label class="form-check-label" for="cat-jalan-bagus">
-                  <span class="legend-color-dot" style="background:#00a85a;"></span>
+                  <img src="./icon/jalan-bagus.svg" class="filter-icon-img" alt="Jalan Bagus" />
                   Jalan Bagus
                 </label>
               </div>
               <div class="form-check mb-1">
                 <input class="form-check-input filter-survey-category" type="checkbox" value="jalan_rusak" id="cat-jalan-rusak" checked />
                 <label class="form-check-label" for="cat-jalan-rusak">
-                  <span class="legend-color-dot" style="background:#f28c00;"></span>
+                  <img src="./icon/jalan-rusak.svg" class="filter-icon-img" alt="Jalan Bergelombang / Rusak" />
                   Jalan Bergelombang / Rusak
                 </label>
               </div>
               <div class="form-check mb-1">
                 <input class="form-check-input filter-survey-category" type="checkbox" value="sampah" id="cat-sampah" checked />
                 <label class="form-check-label" for="cat-sampah">
-                  <span class="legend-color-dot" style="background:#e53935;"></span>
+                  <img src="./icon/sampah.svg" class="filter-icon-img" alt="Tempat Sampah / TPS" />
                   Tempat Sampah / TPS
                 </label>
               </div>
               <div class="form-check mb-1">
                 <input class="form-check-input filter-survey-category" type="checkbox" value="drainase" id="cat-drainase" checked />
                 <label class="form-check-label" for="cat-drainase">
-                  <span class="legend-color-dot" style="background:#3366ff;"></span>
+                  <img src="./icon/drainase.svg" class="filter-icon-img" alt="Saluran Drainase" />
                   Saluran Drainase
                 </label>
               </div>
               <div class="form-check mb-1">
                 <input class="form-check-input filter-survey-category" type="checkbox" value="pohon" id="cat-pohon" checked />
                 <label class="form-check-label" for="cat-pohon">
-                  <span class="legend-color-dot" style="background:#8e44ad;"></span>
+                  <img src="./icon/pohon.svg" class="filter-icon-img" alt="Pohon / RTH" />
                   Pohon / RTH
                 </label>
               </div>
             </div>
           </div>
 
-          <!-- FILTER BERDASARKAN STATUS ANALISIS / URGENSI PENANGANAN (LIST BOX) -->
+          <!-- FILTER BERDASARKAN POLIGON KELURAHAN -->
           <div class="control-section">
             <div class="control-title">
-              <span><i class="bi bi-shield-exclamation text-warning me-1"></i> Analisis Status Penanganan</span>
+              <span><i class="bi bi-bounding-box text-primary me-1"></i> Wilayah Analisis Kelurahan</span>
             </div>
-            <label class="form-label small text-muted mb-1" for="select-urgency-filter">Pilih Status Analisis Spasial:</label>
-            <select class="form-select form-select-sm" id="select-urgency-filter">
-              <option value="all" selected>Tampilkan Semua Status</option>
-              <option value="critical">Prioritas 1: Kritis (Jalan Rusak / TPS / Drainase)</option>
-              <option value="normal">Prioritas 2: Normal / Aman (Jalan Bagus &amp; RTH Pohon)</option>
+            <label class="form-label small text-muted mb-1" for="select-survey-area">Pilih poligon kelurahan:</label>
+            <select class="form-select form-select-sm" id="select-survey-area">
+              <option value="" selected disabled>Memuat data wilayah...</option>
             </select>
-          </div>
-
-          <!-- FILTER DATA BANJIR BERDASARKAN TINGKAT KORBAN (ANALISIS DATA) -->
-          <div class="control-section">
-            <div class="control-title">
-              <span><i class="bi bi-water text-danger me-1"></i> Tingkat Korban Banjir</span>
-              <span class="badge bg-secondary" id="counter-flood">50 / 50</span>
-            </div>
-
-            <div class="form-check mb-1">
-              <input class="form-check-input filter-flood-severity" type="checkbox" value="high" id="flood-sev-high" checked />
-              <label class="form-check-label" for="flood-sev-high">
-                <span class="legend-color-dot" style="background:#b71c1c;"></span>
-                Risiko Sangat Tinggi (&gt; 200 Korban)
-              </label>
-            </div>
-            <div class="form-check mb-1">
-              <input class="form-check-input filter-flood-severity" type="checkbox" value="medium" id="flood-sev-med" checked />
-              <label class="form-check-label" for="flood-sev-med">
-                <span class="legend-color-dot" style="background:#f57c00;"></span>
-                Risiko Sedang (100 - 199 Korban)
-              </label>
-            </div>
-            <div class="form-check mb-1">
-              <input class="form-check-input filter-flood-severity" type="checkbox" value="low" id="flood-sev-low" checked />
-              <label class="form-check-label" for="flood-sev-low">
-                <span class="legend-color-dot" style="background:#fbc02d;"></span>
-                Risiko Rendah (&lt; 100 Korban)
-              </label>
-            </div>
+            <small class="d-block text-muted mt-1">Pilih salah satu dari lima wilayah untuk membuka lokasinya di peta.</small>
           </div>
 
           <!-- TOMBOL RESET FILTER -->
@@ -444,53 +365,52 @@
         </div>
 
         <!-- ----------------------------------------------------
-             SUBTAB 2: KONTROL LAYER DATA (REQUIREMENT #5: 5 LAYERS)
+             SUBTAB 2: KONTROL LAYER DATA
         ----------------------------------------------------- -->
         <div class="tab-pane fade" id="tab-layers">
           <p class="small text-muted mb-2">Centang atau hilangkan centang untuk menampilkan/menyembunyikan layer:</p>
 
           <div class="control-section">
             <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" id="layer-kab-riau" checked />
-              <label class="form-check-label fw-bold" for="layer-kab-riau">
-                1. Batas Kabupaten Riau (Polygon)
+              <input class="form-check-input" type="checkbox" id="layer-pekanbaru" checked />
+              <label class="form-check-label fw-bold" for="layer-pekanbaru">
+                1. Batas Kota Pekanbaru (Polygon)
               </label>
-              <small class="d-block text-muted">Batas wilayah 12 Kabupaten/Kota di Riau.</small>
+              <small class="d-block text-muted">Batas administrasi Kota Pekanbaru sebagai wilayah studi.</small>
             </div>
 
-            <!-- Opsi untuk melihat layer banjir disembunyikan
             <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" id="layer-banjir" checked />
-              <label class="form-check-label fw-bold" for="layer-banjir">
-                2. Titik Sebaran Banjir (Point)
+              <input class="form-check-input" type="checkbox" id="layer-map-shp" checked />
+              <label class="form-check-label fw-bold" for="layer-map-shp">
+                2. Peta Pekanbaru dari Shapefile (SHP)
               </label>
-              <small class="d-block text-muted">Persebaran lokasi banjir dengan ukuran simbol graduated.</small>
+              <small class="d-block text-muted">Data batas wilayah dari file map.shp.</small>
             </div>
-            -->
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="layer-survey-areas" checked />
+              <label class="form-check-label fw-bold" for="layer-survey-areas">
+                3. Wilayah Analisis Survei (KML)
+              </label>
+              <small class="d-block text-muted">Lima poligon wilayah yang dipakai dalam analisis titik-dalam-poligon.</small>
+            </div>
 
             <div class="form-check form-switch mb-3">
               <input class="form-check-input" type="checkbox" id="layer-gis-survey" checked />
               <label class="form-check-label fw-bold" for="layer-gis-survey">
-                3. Titik Survei GIS Lapangan (Point)
+                4. Titik Survei GIS Lapangan (Point)
               </label>
               <small class="d-block text-muted">Titik fasilitas jalan, drainase, sampah, pohon dengan custom SVG.</small>
             </div>
 
             <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" id="layer-polyline" checked />
+              <input class="form-check-input" type="checkbox" id="layer-polyline" />
               <label class="form-check-label fw-bold" for="layer-polyline">
-                4. Rute Survei &amp; Drainase (Polyline)
+                5. Rute Survei &amp; Drainase (Polyline)
               </label>
               <small class="d-block text-muted">Jalur koridor survei, drainase primer, dan rute evakuasi.</small>
             </div>
 
-            <div class="form-check form-switch mb-2">
-              <input class="form-check-input" type="checkbox" id="layer-buffer-analysis" checked />
-              <label class="form-check-label fw-bold" for="layer-buffer-analysis">
-                5. Zona Buffer Analisis Spasial (Polygon)
-              </label>
-              <small class="d-block text-muted">Poligon buffer radius dampak 1.5 km &amp; 3 km penentu keputusan.</small>
-            </div>
           </div>
 
           <!-- BASEMAP SELECTOR -->
@@ -499,7 +419,7 @@
               <span><i class="bi bi-map me-1"></i> Peta Dasar (Basemap)</span>
             </label>
             <div class="form-check mb-1">
-              <input class="form-check-input" type="radio" name="basemap-choice" id="base-osm" value="osm" checked />
+              <input class="form-check-input" type="radio" name="basemap-choice" id="base-osm" value="osm" />
               <label class="form-check-label" for="base-osm">OpenStreetMap Standard</label>
             </div>
             <div class="form-check mb-1">
@@ -510,110 +430,161 @@
               <input class="form-check-input" type="radio" name="basemap-choice" id="base-carto-dark" value="carto-dark" />
               <label class="form-check-label" for="base-carto-dark">CartoDB Dark Matter (Gelap)</label>
             </div>
-          </div>
-        </div>
-
-        <!-- ----------------------------------------------------
-             SUBTAB 3: LEGENDA SPASIAL (REQUIREMENT #4)
-        ----------------------------------------------------- -->
-        <div class="tab-pane fade" id="tab-legend">
-          <div class="map-legend-box">
-            <!-- LEGENDA UKURAN TITIK BANJIR (GRADUATED SYMBOL) -->
-            <h6 class="fw-bold mb-2">
-              <i class="bi bi-circle-half text-danger me-1"></i> Ukuran Titik Banjir (Graduated)
-            </h6>
-            <div class="legend-row">
-              <span class="legend-symbol-circle" style="width:24px; height:24px; background:#b71c1c;"></span>
-              <span><strong>Korban &gt; 200 jiwa</strong> (Risiko Sangat Tinggi)</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-symbol-circle" style="width:18px; height:18px; background:#f57c00;"></span>
-              <span><strong>Korban 100 - 199 jiwa</strong> (Risiko Sedang)</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-symbol-circle" style="width:12px; height:12px; background:#fbc02d;"></span>
-              <span><strong>Korban &lt; 100 jiwa</strong> (Risiko Rendah)</span>
-            </div>
-
-            <hr class="my-3" />
-
-            <!-- LEGENDA SIMBOL/ICON SURVEI GIS -->
-            <h6 class="fw-bold mb-2">
-              <i class="bi bi-geo-alt text-success me-1"></i> Simbol Data Survei GIS
-            </h6>
-            <div class="legend-row">
-              <span class="legend-color-dot" style="background:#00a85a; width:14px; height:14px;"></span>
-              <span>Jalan Bagus &amp; Jembatan Siak IV</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-color-dot" style="background:#f28c00; width:14px; height:14px;"></span>
-              <span>Jalan Bergelombang / Menanjak Rusak</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-color-dot" style="background:#e53935; width:14px; height:14px;"></span>
-              <span>Tempat Pembuangan Sampah (TPS)</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-color-dot" style="background:#3366ff; width:14px; height:14px;"></span>
-              <span>Saluran Drainase Pembuangan Air</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-color-dot" style="background:#8e44ad; width:14px; height:14px;"></span>
-              <span>Pohon Pelindung / Ruang Hijau</span>
-            </div>
-
-            <hr class="my-3" />
-
-            <!-- LEGENDA POLYLINE -->
-            <h6 class="fw-bold mb-2">
-              <i class="bi bi-bezier2 text-warning me-1"></i> Jaringan Rute (Polyline)
-            </h6>
-            <div class="legend-row">
-              <span class="legend-symbol-line" style="background:#ff8800;"></span>
-              <span>Rute Survei Koridor Jalan</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-symbol-line" style="background:#00b4d8; border-top: 2px dashed #fff;"></span>
-              <span>Saluran Drainase Primer Pekanbaru</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-symbol-line" style="background:#20c997;"></span>
-              <span>Jalur Evakuasi Cepat Bebas Genangan</span>
-            </div>
-
-            <hr class="my-3" />
-
-            <!-- LEGENDA BUFFER ANALISIS SPASIAL -->
-            <h6 class="fw-bold mb-2">
-              <i class="bi bi-bullseye text-purple me-1"></i> Poligon Analisis Buffer
-            </h6>
-            <div class="legend-row">
-              <span class="legend-symbol-poly" style="background:rgba(220,53,69,0.4); border-color:#dc3545;"></span>
-              <span>Zona Bahaya Kritis (Radius 1.5 km)</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-symbol-poly" style="background:rgba(255,193,7,0.4); border-color:#ffc107;"></span>
-              <span>Zona Penyangga Waspada (Radius 3.0 km)</span>
-            </div>
-            <div class="legend-row">
-              <span class="legend-symbol-poly" style="background:rgba(25,135,84,0.3); border-color:#198754;"></span>
-              <span>Zona Konservasi Resapan RTH</span>
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="radio" name="basemap-choice" id="base-satellite" value="satellite" checked />
+              <label class="form-check-label" for="base-satellite">Satelit Esri World Imagery</label>
             </div>
           </div>
         </div>
       </div>
     </aside>
 
-    <!-- MAP CANVAS CONTAINER -->
-    <div id="map"></div>
+    <!-- MAP STAGE (CANVAS + OVERLAY CONTROLS) -->
+    <div class="map-stage" id="map-stage">
+      <!-- TOGGLE SIDEBAR BUTTON (MOBILE) -->
+      <button class="sidebar-toggle-btn" id="btn-toggle-sidebar" title="Buka/Tutup Panel Kontrol">
+        <i class="bi bi-layout-sidebar-inset"></i>
+        <span>Panel Kontrol</span>
+      </button>
 
-    <!-- HOVER INFO BADGE (NAMA KABUPATEN / FITUR) -->
-    <div id="hover-info-badge"></div>
+      <!-- QUICK TOOL BUTTONS (FLOATING ON MAP) -->
+      <div class="map-quick-tools">
+        <button class="quick-tool-btn" id="btn-zoom-pku" title="Fokus ke Area Survei Pekanbaru">
+          <i class="bi bi-crosshair text-danger"></i> Area Survei
+        </button>
+        <button class="quick-tool-btn" id="btn-reset-map-view" title="Reset Tampilan Peta Pekanbaru">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset View
+        </button>
+      </div>
 
-    <!-- OPENLAYERS POPUP CONTAINER -->
-    <div id="popup" class="ol-popup">
-      <a href="#" id="popup-closer" class="ol-popup-closer" aria-label="Tutup popup">&times;</a>
-      <div id="popup-content"></div>
+      <!-- MAP CANVAS CONTAINER -->
+      <div id="map"></div>
+
+      <!-- PANEL RATING & DETAIL POLIGON (SEBELAH KANAN SAAT POLIGON DIKLIK) -->
+      <aside class="polygon-rating-panel" id="polygon-rating-panel" aria-label="Rating Poligon" aria-hidden="true">
+        <div class="polygon-rating-header">
+          <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary mb-1" style="font-size: 0.7rem;">Rating &amp; Info Poligon</span>
+            <h6 class="fw-bold mb-0 text-dark" id="rating-polygon-name">-</h6>
+          </div>
+          <button
+            type="button"
+            class="btn btn-sm btn-light border-0 py-0 px-1"
+            id="btn-close-rating-panel"
+            aria-label="Tutup panel rating"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="polygon-rating-body" id="polygon-rating-body"></div>
+      </aside>
+
+      <!-- FLOATING LEGENDA TERPISAH (LANGSUNG TERLIHAT DI PETA) -->
+      <div class="floating-legend-card" id="floating-legend-card" aria-label="Legenda Peta">
+        <div class="floating-legend-header">
+          <span class="fw-bold small text-dark d-flex align-items-center gap-1">
+            <i class="bi bi-card-list text-primary"></i> Legenda Peta
+          </span>
+          <button
+            type="button"
+            class="btn btn-sm btn-light border-0 py-0 px-1"
+            id="btn-toggle-legend"
+            title="Sembunyikan/Tampilkan Legenda"
+            aria-expanded="true"
+            aria-controls="floating-legend-body"
+          >
+            <i class="bi bi-chevron-down"></i>
+          </button>
+        </div>
+        <div class="floating-legend-body map-legend-box" id="floating-legend-body">
+          <div class="floating-legend-section-title">Titik Survei GIS</div>
+          <div class="legend-row">
+            <img src="./icon/jalan-bagus.svg" class="legend-icon-img" alt="Ikon Jalan Bagus" />
+            <span>Jalan Bagus &amp; Jembatan Siak IV</span>
+          </div>
+          <div class="legend-row">
+            <img src="./icon/jalan-rusak.svg" class="legend-icon-img" alt="Ikon Jalan Rusak" />
+            <span>Jalan Bergelombang / Rusak</span>
+          </div>
+          <div class="legend-row">
+            <img src="./icon/sampah.svg" class="legend-icon-img" alt="Ikon Tempat Sampah" />
+            <span>Tempat Sampah (TPS)</span>
+          </div>
+          <div class="legend-row">
+            <img src="./icon/drainase.svg" class="legend-icon-img" alt="Ikon Drainase" />
+            <span>Saluran Drainase</span>
+          </div>
+          <div class="legend-row">
+            <img src="./icon/pohon.svg" class="legend-icon-img" alt="Ikon Pohon" />
+            <span>Pohon / Ruang Hijau</span>
+          </div>
+
+          <hr class="my-2" />
+
+          <div class="floating-legend-section-title">Batas &amp; Wilayah KML</div>
+          <div class="legend-row">
+            <span class="legend-color-dot" style="background:rgba(220, 53, 69, 0.25); width:14px; height:14px; border:1px solid #dc3545;"></span>
+            <span>Batas Kota Pekanbaru</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-color-dot" style="background:#4e79a7; opacity:0.65; width:14px; height:14px;"></span>
+            <span>Kel. Suka Maju</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-color-dot" style="background:#f28e2b; opacity:0.65; width:14px; height:14px;"></span>
+            <span>Kel. Sukaramai</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-color-dot" style="background:#59a14f; opacity:0.65; width:14px; height:14px;"></span>
+            <span>Kel. Tangkerang Utara</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-color-dot" style="background:#e15759; opacity:0.65; width:14px; height:14px;"></span>
+            <span>Komplek Suka Mulia</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-color-dot" style="background:#b07aa1; opacity:0.65; width:14px; height:14px;"></span>
+            <span>Rintis</span>
+          </div>
+
+          <hr class="my-2" />
+
+          <div class="floating-legend-section-title">Status Penanganan</div>
+          <div class="legend-row">
+            <span class="badge bg-danger">Kritis</span>
+            <span>Ada jalan rusak, sampah, atau drainase</span>
+          </div>
+          <div class="legend-row">
+            <span class="badge bg-success">Normal</span>
+            <span>Tidak ada kategori intervensi</span>
+          </div>
+
+          <hr class="my-2" />
+
+          <div class="floating-legend-section-title">Jaringan Rute (Polyline)</div>
+          <div class="legend-row">
+            <span class="legend-symbol-line" style="background:#ff8800;"></span>
+            <span>Koridor Jalan</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-symbol-line" style="background:#00b4d8; border-top: 2px dashed #fff;"></span>
+            <span>Drainase Primer</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-symbol-line" style="background:#20c997;"></span>
+            <span>Rute Alternatif</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOVER INFO BADGE (NAMA KABUPATEN / FITUR) -->
+      <div id="hover-info-badge"></div>
+
+      <!-- OPENLAYERS POPUP CONTAINER -->
+      <div id="popup" class="ol-popup">
+        <a href="#" id="popup-closer" class="ol-popup-closer" aria-label="Tutup popup">&times;</a>
+        <div id="popup-content"></div>
+      </div>
     </div>
   </section>
 
@@ -626,24 +597,22 @@
         <div>
           <span class="text-primary fw-bold text-uppercase small">Spatial Decision Support System (SDSS)</span>
           <h2 class="fw-bold mb-1">Analisis Spasial &amp; Matriks Rekomendasi Keputusan</h2>
-          <p class="text-muted mb-0">Integrasi Analisis Buffer, Kerapatan Dampak Bencana, dan Evaluasi Infrastruktur</p>
+          <p class="text-muted mb-0">Evaluasi kondisi jalan, drainase, dan ruang hijau berdasarkan data survei</p>
         </div>
         <button class="btn btn-primary" id="btn-goto-map-from-analysis">
           <i class="bi bi-map me-1"></i> Buka Peta Interaktif
         </button>
       </div>
 
-      <!-- KARTU METODOLOGI ANALISIS SPASIAL -->
       <div class="row g-4 mb-4">
         <div class="col-md-4">
           <div class="decision-card h-100">
             <div class="d-flex align-items-center gap-2 mb-2">
               <span class="priority-number bg-danger text-white">1</span>
-              <h6 class="fw-bold mb-0">Analisis Buffer Kerentanan</h6>
+              <h6 class="fw-bold mb-0">Identifikasi Prioritas Infrastruktur</h6>
             </div>
             <p class="small text-secondary mb-0">
-              Menghitung area terdampak langsung menggunakan buffer radius 1.5 km (Zona Bahaya Kritis) dan 3.0 km
-              (Zona Penyangga Waspada) berpusat pada titik banjir dengan jumlah korban tertinggi.
+              Mengidentifikasi titik survei yang memerlukan perhatian berdasarkan kondisi infrastruktur di sekitarnya.
             </p>
           </div>
         </div>
@@ -655,8 +624,7 @@
               <h6 class="fw-bold mb-0">Analisis Kedekatan &amp; Drainase</h6>
             </div>
             <p class="small text-secondary mb-0">
-              Mengevaluasi tumpang tindih antara tumpukan TPS sampah liar (T1, T7, T19) dengan saluran drainase primer
-              (T21-T29) yang memicu sumbatan air saat intensitas curah hujan tinggi di Pekanbaru.
+              Mengevaluasi lokasi tempat sampah dan saluran drainase primer (T21-T29) untuk menentukan kebutuhan pembersihan dan perawatan.
             </p>
           </div>
         </div>
@@ -665,20 +633,51 @@
           <div class="decision-card h-100">
             <div class="d-flex align-items-center gap-2 mb-2">
               <span class="priority-number bg-success text-white">3</span>
-              <h6 class="fw-bold mb-0">Evaluasi Akses Jalur Evakuasi</h6>
+              <h6 class="fw-bold mb-0">Evaluasi Akses Rute Survei</h6>
             </div>
             <p class="small text-secondary mb-0">
-              Analisis kelayakan fisik jalan survei A1-A6 untuk memastikan ketersediaan koridor bebas genangan
-              menuju Jembatan Siak IV sebagai jalur distribusi bantuan logistik darurat.
+              Meninjau kondisi jalan survei A1-A6 dan keterhubungannya dengan Jembatan Siak IV.
             </p>
           </div>
         </div>
       </div>
 
-      <!-- TABEL MATRIKS KEPUTUSAN -->
+      <div class="decision-card">
+        <h5 class="fw-bold mb-2 text-dark">
+          <i class="bi bi-bounding-box text-primary me-2"></i> Analisis Titik-dalam-Poligon
+        </h5>
+        <p class="small text-muted mb-3">
+          Status Kritis diberikan jika poligon memuat minimal satu titik jalan rusak, sampah, atau drainase. Klik "Lihat peta" untuk menuju wilayah.
+        </p>
+        <p class="small text-muted" id="point-in-polygon-status" aria-live="polite">
+          Memuat poligon wilayah dan titik survei...
+        </p>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-hover align-middle small mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Wilayah</th>
+                <th scope="col">Jalan Bagus</th>
+                <th scope="col">Jalan Rusak</th>
+                <th scope="col">Sampah</th>
+                <th scope="col">Drainase</th>
+                <th scope="col">Pohon / RTH</th>
+                <th scope="col">Panjang &amp; Ukuran Jalan</th>
+                <th scope="col">Kondisi</th>
+                <th scope="col">Total</th>
+                <th scope="col">Rating</th>
+                <th scope="col">Status Penanganan</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="point-in-polygon-results"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="decision-card">
         <h5 class="fw-bold mb-3 text-dark">
-          <i class="bi bi-table text-primary me-2"></i> Matriks Rekomendasi Kebijakan Mitigasi Spasial
+          <i class="bi bi-table text-primary me-2"></i> Rekomendasi Penanganan Infrastruktur
         </h5>
 
         <div class="table-responsive">
@@ -696,36 +695,10 @@
             <tbody>
               <tr>
                 <td><span class="badge bg-danger">Prioritas 1</span></td>
-                <td><strong>Teluk Sano (Rokan Hulu)</strong></td>
-                <td><span class="badge badge-risk-high">Bahaya Kritis</span></td>
-                <td>Buffer 1.5 km | 85 Jiwa Terdampak</td>
-                <td>Pembangunan tanggul darurat di bantaran sungai dan penyiapan sirine peringatan dini (EWS).</td>
-                <td class="text-center">
-                  <button class="btn btn-sm btn-outline-primary btn-zoom-feature" data-lon="100.8097" data-lat="1.0425" data-title="Teluk Sano">
-                    <i class="bi bi-geo-alt"></i> Lihat Peta
-                  </button>
-                </td>
-              </tr>
-
-              <tr>
-                <td><span class="badge bg-danger">Prioritas 1</span></td>
-                <td><strong>Kasang Mungkal (Rokan Hulu)</strong></td>
-                <td><span class="badge badge-risk-high">Bahaya Kritis</span></td>
-                <td>Buffer 1.5 km | 276 Jiwa Terdampak</td>
-                <td>Relokasi permukiman di sempadan sungai rawan longsor serta penyediaan posko tanggap darurat utama.</td>
-                <td class="text-center">
-                  <button class="btn btn-sm btn-outline-primary btn-zoom-feature" data-lon="100.7602" data-lat="1.0988" data-title="Kasang Mungkal">
-                    <i class="bi bi-geo-alt"></i> Lihat Peta
-                  </button>
-                </td>
-              </tr>
-
-              <tr>
-                <td><span class="badge bg-danger">Prioritas 1</span></td>
                 <td><strong>Koridor Drainase Pekanbaru (T21 - T29)</strong></td>
                 <td><span class="badge badge-risk-high">Infrastruktur Kritis</span></td>
-                <td>Buffer 1.2 km | 140 Jiwa Terdampak</td>
-                <td>Normalisasi sedimentasi saluran primer dan penertiban TPS liar di bantaran sungai Siak.</td>
+                <td>Lokasi T21-T29 | Saluran drainase primer</td>
+                <td>Normalisasi sedimentasi saluran primer dan penataan tempat sampah di sekitarnya.</td>
                 <td class="text-center">
                   <button class="btn btn-sm btn-outline-primary btn-zoom-feature" data-lon="101.455" data-lat="0.528" data-title="Koridor Drainase Pekanbaru">
                     <i class="bi bi-geo-alt"></i> Lihat Peta
@@ -737,8 +710,8 @@
                 <td><span class="badge bg-warning text-dark">Prioritas 2</span></td>
                 <td><strong>Segmen Jalan Bergelombang A3 - A4</strong></td>
                 <td><span class="badge badge-risk-med">Akses Terganggu</span></td>
-                <td>Elevasi 21 - 25m | Akses Evakuasi</td>
-                <td>Peningkatan kualitas pengaspalan dan pelebaran badan jalan sebagai rute alternatif logistik bencana.</td>
+                <td>Elevasi 21 - 25m | Kondisi akses</td>
+                <td>Peningkatan kualitas permukaan dan pelebaran sebagai penghubung antar lokasi survei.</td>
                 <td class="text-center">
                   <button class="btn btn-sm btn-outline-primary btn-zoom-feature" data-lon="101.4565" data-lat="0.5317" data-title="Jalan A3 Bergelombang">
                     <i class="bi bi-geo-alt"></i> Lihat Peta
@@ -750,8 +723,8 @@
                 <td><span class="badge bg-success">Prioritas 3</span></td>
                 <td><strong>Kluster Sabuk Hijau RTH (T10 - T18)</strong></td>
                 <td><span class="badge badge-risk-low">Konservasi Aman</span></td>
-                <td>Buffer 1.0 km | Resapan Air Alami</td>
-                <td>Penetapan kawasan lindung resapan air perkotaan guna mencegah limpasan permukaan ke jalan raya.</td>
+                <td>T10-T18 | Ruang terbuka hijau</td>
+                <td>Perawatan vegetasi dan perlindungan ruang terbuka hijau dari alih fungsi lahan.</td>
                 <td class="text-center">
                   <button class="btn btn-sm btn-outline-primary btn-zoom-feature" data-lon="101.465" data-lat="0.505" data-title="Zona Konservasi Pohon RTH">
                     <i class="bi bi-geo-alt"></i> Lihat Peta
@@ -774,9 +747,30 @@
         <div class="col-lg-8">
           <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
             <div class="text-center mb-4">
-              <span class="badge bg-primary px-3 py-2 rounded-pill">Informasi Pengembang</span>
+              <span class="badge bg-primary px-3 py-2 rounded-pill">Tim Pengembang</span>
               <h3 class="fw-bold mt-2">Proyek 2 Sistem Informasi Geografis</h3>
               <p class="text-muted">Politeknik Caltex Riau (PCR)</p>
+            </div>
+
+            <div class="border-top pt-3 mb-3">
+              <h6 class="fw-bold text-dark mb-2">Anggota Tim:</h6>
+              <ul class="list-group list-group-flush small">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  ALVIN ZIKRIANDA BUNTARA <span class="text-muted">2455301023</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  M. NOER DAVIANSYAH <span class="text-muted">2455301101</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  MUHAMMAD RAJA MUIZ <span class="text-muted">2455301125</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  NAILAH IDFI <span class="text-muted">2455301137</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  NOVRIZAL VAN BASTIAN HUTABARAT <span class="text-muted">2455301149</span>
+                </li>
+              </ul>
             </div>
 
             <div class="border-top pt-3 mb-3">
@@ -792,15 +786,15 @@
                 </li>
                 <li class="list-group-item d-flex align-items-center gap-2">
                   <i class="bi bi-check2-circle text-success fs-5"></i>
-                  <span><strong>Visualisasi Simbologi:</strong> Graduated circle point banjir, custom SVG icon survei, styling polyline rute.</span>
+                  <span><strong>Visualisasi Simbologi:</strong> Custom SVG icon survei dan styling polyline rute.</span>
                 </li>
                 <li class="list-group-item d-flex align-items-center gap-2">
                   <i class="bi bi-check2-circle text-success fs-5"></i>
-                  <span><strong>5 Layer Spasial:</strong> Point banjir, Point survei, Polyline rute, Polygon kabupaten, Polygon buffer.</span>
+                  <span><strong>4 Layer Spasial:</strong> Batas Kota Pekanbaru, poligon kelurahan, titik survei, dan rute.</span>
                 </li>
                 <li class="list-group-item d-flex align-items-center gap-2">
                   <i class="bi bi-check2-circle text-success fs-5"></i>
-                  <span><strong>Analisis Spasial Nyata:</strong> Buffer zonasi dampak bencana, evaluasi infrastruktur drainase &amp; rekomendasi keputusan.</span>
+                  <span><strong>Analisis Spasial:</strong> Evaluasi titik survei dan rekomendasi perawatan infrastruktur.</span>
                 </li>
               </ul>
             </div>
