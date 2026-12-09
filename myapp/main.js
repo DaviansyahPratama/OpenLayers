@@ -1,6 +1,7 @@
 import './style.css';
 
 import { Map, View } from 'ol';
+import { supabase } from './supabaseClient.js';
 import TileLayer from 'ol/layer/Tile';
 import VectorLayer from 'ol/layer/Vector';
 import OSM from 'ol/source/OSM';
@@ -31,23 +32,28 @@ const gisLogo = {
   '#style5': new URL('./icon/pohon.svg', import.meta.url).href,
 };
 
-const administrativeBoundariesUrl = new URL('./data/pekanbaru_boundary.json', import.meta.url).href;
-const gisDataUrl = new URL('./data/gis_data.json', import.meta.url).href;
 const surveyAreasUrl = new URL('./data/survey_areas.kml', import.meta.url).href;
+const roadsUrl = new URL('./data/roads_kelurahan.geojson', import.meta.url).href;
 const shapefileUrl = `${import.meta.env.BASE_URL}map-pku.zip`;
 
 // ============================================================
 // 1. BASEMAP LAYER & SOURCES
 // ============================================================
+const CARTO_API_KEY = 'cb1_5lw0_1_b056f2e58924b897722800a5';
+
 const basemapSources = {
   osm: new OSM(),
   'carto-light': new XYZ({
-    url: 'https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-    attributions: '&copy; CartoDB &copy; OpenStreetMap'
+    url: `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`,
+    attributions: '&copy; CARTO &copy; OpenStreetMap contributors'
   }),
   'carto-dark': new XYZ({
-    url: 'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-    attributions: '&copy; CartoDB &copy; OpenStreetMap'
+    url: `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`,
+    attributions: '&copy; CARTO &copy; OpenStreetMap contributors'
+  }),
+  'carto-voyager': new XYZ({
+    url: `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`,
+    attributions: '&copy; CARTO &copy; OpenStreetMap contributors'
   }),
   satellite: new XYZ({
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -60,37 +66,8 @@ const basemapLayer = new TileLayer({
 });
 
 // ============================================================
-// 2. LAYER 1: BATAS KOTA PEKANBARU (POLYGON)
+// 2. LAYER 1: PETA PEKANBARU DARI SHAPEFILE (SHP)
 // ============================================================
-const pekanbaruBoundarySource = new VectorSource();
-fetch(administrativeBoundariesUrl)
-  .then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  })
-  .then(geojson => {
-    const features = new GeoJSON().readFeatures(geojson, {
-      featureProjection: 'EPSG:3857'
-    });
-    const pekanbaruFeatures = features.filter(
-      feature => feature.get('Kabupaten') === 'Kota Pekanbaru'
-    );
-    if (pekanbaruFeatures.length === 0) {
-      throw new Error('Batas Kota Pekanbaru tidak ditemukan dalam data administrasi.');
-    }
-    pekanbaruBoundarySource.addFeatures(pekanbaruFeatures);
-  })
-  .catch(error => console.error('Gagal memuat batas Kota Pekanbaru:', error));
-
-const pekanbaruBoundaryLayer = new VectorLayer({
-  source: pekanbaruBoundarySource,
-  visible: true,
-  style: new Style({
-    fill: new Fill({ color: 'rgba(220, 53, 69, 0.06)' }),
-    stroke: new Stroke({ color: '#dc3545', width: 2.5 })
-  })
-});
-
 const shapefileSource = new VectorSource();
 const shapefileLayer = new VectorLayer({
   source: shapefileSource,
@@ -150,6 +127,67 @@ const surveyAreasLayer = new VectorLayer({
   visible: true,
   style: feature => surveyAreaStyles.get(feature.get('zoneName'))
 });
+
+// ============================================================
+// 5B. LAYER JARINGAN JALAN KELURAHAN (POLYLINE - OSM CLIPPED)
+// ============================================================
+const roadsSource = new VectorSource();
+let allRoadFeatures = [];
+const roadStyleCache = new globalThis.Map();
+
+const roadStyleConfig = {
+  trunk: { color: '#ea580c', width: 3.5 },
+  primary: { color: '#f97316', width: 3.2 },
+  secondary: { color: '#f59e0b', width: 2.6 },
+  tertiary: { color: '#06b6d4', width: 2.1 },
+  unclassified: { color: '#3b82f6', width: 1.5 },
+  residential: { color: '#2563eb', width: 1.3 }
+};
+
+function getRoadStyle(highway) {
+  const key = roadStyleConfig[highway] ? highway : 'residential';
+  if (!roadStyleCache.has(key)) {
+    const cfg = roadStyleConfig[key];
+    roadStyleCache.set(key, [
+      new Style({
+        stroke: new Stroke({
+          color: 'rgba(255, 255, 255, 0.7)',
+          width: cfg.width + 1.4,
+          lineCap: 'round',
+          lineJoin: 'round'
+        })
+      }),
+      new Style({
+        stroke: new Stroke({
+          color: cfg.color,
+          width: cfg.width,
+          lineCap: 'round',
+          lineJoin: 'round'
+        })
+      })
+    ]);
+  }
+  return roadStyleCache.get(key);
+}
+
+const roadsLayer = new VectorLayer({
+  source: roadsSource,
+  visible: true,
+  style: feature => getRoadStyle(feature.get('highway'))
+});
+
+fetch(roadsUrl)
+  .then(res => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  })
+  .then(geojson => {
+    allRoadFeatures = new GeoJSON().readFeatures(geojson, {
+      featureProjection: 'EPSG:3857'
+    });
+    roadsSource.addFeatures(allRoadFeatures);
+  })
+  .catch(err => console.error('Gagal memuat data jalan kelurahan:', err));
 
 // ============================================================
 // 6. LAYER 5: TITIK SURVEI GIS LAPANGAN (POINT - CUSTOM SVG ICON)
@@ -400,44 +438,50 @@ const gisDataLayer = new VectorLayer({
   style: feature => getGisStyle(feature.get('styleUrl'))
 });
 
-// Muat data survei GIS dari JSON
-fetch(gisDataUrl)
-  .then(res => res.json())
-  .then(data => {
+// Muat data survei GIS dari Supabase (tabel survey_points)
+async function loadSurveyPoints() {
+  try {
+    const { data, error } = await supabase
+      .from('survey_points')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (error) throw error;
     if (!Array.isArray(data)) return;
 
     allGisFeatures = data.flatMap(item => {
-      const lon = Number(item?.coordinates?.longitude);
-      const lat = Number(item?.coordinates?.latitude);
+      const lon = Number(item?.longitude);
+      const lat = Number(item?.latitude);
       if (!Number.isFinite(lon) || !Number.isFinite(lat)) return [];
 
+      const styleUrl = item.style_url || '';
       let kategoriCode = 'jalan_bagus';
-      if (item.styleUrl === '#style1') kategoriCode = 'jalan_bagus';
-      else if (item.styleUrl === '#style2') kategoriCode = 'jalan_rusak';
-      else if (item.styleUrl === '#style3') kategoriCode = 'sampah';
-      else if (item.styleUrl === '#style4') kategoriCode = 'drainase';
-      else if (item.styleUrl === '#style5') kategoriCode = 'pohon';
+      if (styleUrl === '#style1') kategoriCode = 'jalan_bagus';
+      else if (styleUrl === '#style2') kategoriCode = 'jalan_rusak';
+      else if (styleUrl === '#style3') kategoriCode = 'sampah';
+      else if (styleUrl === '#style4') kategoriCode = 'drainase';
+      else if (styleUrl === '#style5') kategoriCode = 'pohon';
 
       return [new Feature({
         geometry: new Point(fromLonLat([lon, lat])),
         name: item.name || '-',
         description: item.description || '-',
         timestamp: item.timestamp || '-',
-        altitude: Number.isFinite(Number(item.coordinates.altitude))
-          ? Number(item.coordinates.altitude)
+        altitude: item.altitude !== null && Number.isFinite(Number(item.altitude))
+          ? Number(item.altitude)
           : null,
-        panjangJalanKm: Number.isFinite(Number(item.panjang_jalan_km))
+        panjangJalanKm: item.panjang_jalan_km !== null && Number.isFinite(Number(item.panjang_jalan_km))
           ? Number(item.panjang_jalan_km)
           : null,
-        lebarJalanM: Number.isFinite(Number(item.lebar_jalan_m))
+        lebarJalanM: item.lebar_jalan_m !== null && Number.isFinite(Number(item.lebar_jalan_m))
           ? Number(item.lebar_jalan_m)
           : null,
         ukuranJalan: item.ukuran_jalan || '',
-        kondisiPersen: Number.isFinite(Number(item.kondisi_persen))
+        kondisiPersen: item.kondisi_persen !== null && Number.isFinite(Number(item.kondisi_persen))
           ? Number(item.kondisi_persen)
           : null,
         kondisiLabel: item.kondisi_label || '',
-        styleUrl: item.styleUrl || '',
+        styleUrl: styleUrl,
         kategoriCode: kategoriCode,
         foto: item.foto ? import.meta.env.BASE_URL + item.foto : ''
       })];
@@ -446,8 +490,12 @@ fetch(gisDataUrl)
     gisDataSource.addFeatures(allGisFeatures);
     updateSurveyCounter();
     updatePointInPolygonResults();
-  })
-  .catch(err => console.error('Gagal memuat data GIS:', err));
+  } catch (err) {
+    console.error('Gagal memuat data GIS dari Supabase:', err);
+  }
+}
+
+loadSurveyPoints();
 
 // ============================================================
 // 7. HIGHLIGHT OVERLAY LAYER
@@ -474,9 +522,9 @@ const map = new Map({
   target: 'map',
   layers: [
     basemapLayer,
-    pekanbaruBoundaryLayer,
     shapefileLayer,
     surveyAreasLayer,
+    roadsLayer,
     gisDataLayer,
     highlightOverlay
   ],
@@ -520,9 +568,16 @@ function getFeatureAtPixel(pixel, hitTolerance) {
 
   if (surveyFeature) return surveyFeature;
 
+  const roadFeature = map.forEachFeatureAtPixel(pixel, feature => feature, {
+    hitTolerance,
+    layerFilter: layer => layer === roadsLayer
+  });
+
+  if (roadFeature) return roadFeature;
+
   return map.forEachFeatureAtPixel(pixel, feature => feature, {
     hitTolerance,
-    layerFilter: layer => layer !== gisDataLayer && layer !== highlightOverlay
+    layerFilter: layer => layer !== gisDataLayer && layer !== roadsLayer && layer !== highlightOverlay
   });
 }
 
@@ -771,16 +826,15 @@ map.on('singleclick', function (evt) {
         </div>
       `;
     }
-    // B. DATA POLYLINE RUTE SURVEI & DRAINASE
+    // B. DATA POLYLINE JALAN KELURAHAN
     else if (feature.get('nama') && feature.get('tipe')) {
       contentHtml = `
         <div class="mb-2 pb-2 border-bottom">
           <span class="badge bg-warning text-dark mb-1">${feature.get('tipe')}</span>
           <h6 class="mb-0 fw-bold">${feature.get('nama')}</h6>
         </div>
-        <p class="mb-1"><strong>Panjang Jalur:</strong> ${feature.get('panjang_km')} km</p>
-        <p class="mb-1"><strong>Kondisi Fisik:</strong> ${feature.get('kondisi')}</p>
-        <p class="mb-1"><strong>Status:</strong> ${feature.get('status_kelayakan')}</p>
+        <p class="mb-1"><strong>Wilayah:</strong> ${feature.get('kelurahan') || '-'}</p>
+        <p class="mb-0"><strong>Panjang Ruas:</strong> ${feature.get('panjang_km')} km</p>
       `;
     }
     // C. WILAYAH ANALISIS KML -> TAMPILKAN PANEL RATING DI SEBELAH KANAN
@@ -788,14 +842,6 @@ map.on('singleclick', function (evt) {
       showPolygonRatingPanel(feature);
       popupOverlay.setPosition(undefined);
       return;
-    }
-    // D. BATAS KOTA PEKANBARU
-    else if (feature.get('Kabupaten')) {
-      contentHtml = `
-        <h6 class="mb-1 fw-bold"><i class="bi bi-geo-alt-fill text-primary"></i> ${feature.get('Kabupaten')}</h6>
-        <p class="mb-1 text-muted">Kota Pekanbaru, Provinsi Riau, Indonesia</p>
-        <p class="mb-0 small">Kode Wilayah: ${feature.get('FID')}</p>
-      `;
     } else {
       contentHtml = `<p class="mb-0">Informasi spasial tidak tersedia.</p>`;
     }
@@ -870,6 +916,9 @@ function applySpatialFilters() {
   const query = (searchInput.value || '').trim().toLowerCase();
 
   // 1. FILTER DATA SURVEI GIS
+  const availableFilterCategories = new Set(
+    Array.from(surveyCategoryCheckboxes).map(cb => cb.value)
+  );
   const selectedCategories = Array.from(surveyCategoryCheckboxes)
     .filter(cb => cb.checked)
     .map(cb => cb.value);
@@ -883,13 +932,19 @@ function applySpatialFilters() {
   surveyAreasSource.clear();
   surveyAreasSource.addFeatures(selectedSurveyAreas);
 
+  const filteredRoads = selectedAreaName === ''
+    ? allRoadFeatures
+    : allRoadFeatures.filter(f => f.get('kelurahan') === selectedAreaName);
+  roadsSource.clear();
+  roadsSource.addFeatures(filteredRoads);
+
   const filteredGis = allGisFeatures.filter(feature => {
     const kat = feature.get('kategoriCode');
     const name = (feature.get('name') || '').toLowerCase();
     const desc = (feature.get('description') || '').toLowerCase();
 
-    // Cek kategori checkbox
-    if (!selectedCategories.includes(kat)) return false;
+    // Cek kategori checkbox (hanya untuk kategori yang ada di filter UI)
+    if (availableFilterCategories.has(kat) && !selectedCategories.includes(kat)) return false;
 
     // Status ditentukan dari poligon yang mencakup titik survei.
     if (selectedAreaName !== '') {
@@ -958,18 +1013,18 @@ resetFiltersBtn.addEventListener('click', () => {
 });
 
 // ============================================================
-// 12. KONTROL VISIBILITAS 5 LAYER (REQUIREMENT #5)
+// 12. KONTROL VISIBILITAS LAYER
 // ============================================================
-document.getElementById('layer-pekanbaru').addEventListener('change', function () {
-  pekanbaruBoundaryLayer.setVisible(this.checked);
-});
-
 document.getElementById('layer-map-shp').addEventListener('change', function () {
   shapefileLayer.setVisible(this.checked);
 });
 
 document.getElementById('layer-survey-areas').addEventListener('change', function () {
   surveyAreasLayer.setVisible(this.checked);
+});
+
+document.getElementById('layer-roads').addEventListener('change', function () {
+  roadsLayer.setVisible(this.checked);
 });
 
 document.getElementById('layer-gis-survey').addEventListener('change', function () {
