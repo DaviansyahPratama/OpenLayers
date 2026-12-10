@@ -34,6 +34,7 @@ const gisLogo = {
 
 const surveyAreasUrl = new URL('./data/survey_areas.kml', import.meta.url).href;
 const roadsUrl = new URL('./data/roads_kelurahan.geojson', import.meta.url).href;
+const gisDataUrl = new URL('./data/gis_data.json', import.meta.url).href;
 const shapefileUrl = `${import.meta.env.BASE_URL}map-pku.zip`;
 
 // ============================================================
@@ -441,20 +442,30 @@ const gisDataLayer = new VectorLayer({
 // Muat data survei GIS dari Supabase (tabel survey_points)
 async function loadSurveyPoints() {
   try {
-    const { data, error } = await supabase
-      .from('survey_points')
-      .select('*')
-      .order('id', { ascending: true });
+    let data;
+    if (supabase) {
+      const { data: surveyPoints, error } = await supabase
+        .from('survey_points')
+        .select('*')
+        .order('id', { ascending: true });
 
-    if (error) throw error;
-    if (!Array.isArray(data)) return;
+      if (error) throw error;
+      data = surveyPoints;
+    } else {
+      const response = await fetch(gisDataUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      data = await response.json();
+    }
+
+    if (!Array.isArray(data)) throw new Error('Data survei GIS harus berupa array.');
 
     allGisFeatures = data.flatMap(item => {
-      const lon = Number(item?.longitude);
-      const lat = Number(item?.latitude);
+      const coordinates = item?.coordinates || item;
+      const lon = Number(coordinates?.longitude);
+      const lat = Number(coordinates?.latitude);
       if (!Number.isFinite(lon) || !Number.isFinite(lat)) return [];
 
-      const styleUrl = item.style_url || '';
+      const styleUrl = item.style_url || item.styleUrl || '';
       let kategoriCode = 'jalan_bagus';
       if (styleUrl === '#style1') kategoriCode = 'jalan_bagus';
       else if (styleUrl === '#style2') kategoriCode = 'jalan_rusak';
@@ -462,25 +473,29 @@ async function loadSurveyPoints() {
       else if (styleUrl === '#style4') kategoriCode = 'drainase';
       else if (styleUrl === '#style5') kategoriCode = 'pohon';
 
+      const panjangJalanKm = item.panjang_jalan_km ?? item.panjangJalanKm;
+      const lebarJalanM = item.lebar_jalan_m ?? item.lebarJalanM;
+      const kondisiPersen = item.kondisi_persen ?? item.kondisiPersen;
+
       return [new Feature({
         geometry: new Point(fromLonLat([lon, lat])),
         name: item.name || '-',
         description: item.description || '-',
         timestamp: item.timestamp || '-',
-        altitude: item.altitude !== null && Number.isFinite(Number(item.altitude))
-          ? Number(item.altitude)
+        altitude: coordinates.altitude !== null && Number.isFinite(Number(coordinates.altitude))
+          ? Number(coordinates.altitude)
           : null,
-        panjangJalanKm: item.panjang_jalan_km !== null && Number.isFinite(Number(item.panjang_jalan_km))
-          ? Number(item.panjang_jalan_km)
+        panjangJalanKm: panjangJalanKm !== null && Number.isFinite(Number(panjangJalanKm))
+          ? Number(panjangJalanKm)
           : null,
-        lebarJalanM: item.lebar_jalan_m !== null && Number.isFinite(Number(item.lebar_jalan_m))
-          ? Number(item.lebar_jalan_m)
+        lebarJalanM: lebarJalanM !== null && Number.isFinite(Number(lebarJalanM))
+          ? Number(lebarJalanM)
           : null,
-        ukuranJalan: item.ukuran_jalan || '',
-        kondisiPersen: item.kondisi_persen !== null && Number.isFinite(Number(item.kondisi_persen))
-          ? Number(item.kondisi_persen)
+        ukuranJalan: item.ukuran_jalan || item.ukuranJalan || '',
+        kondisiPersen: kondisiPersen !== null && Number.isFinite(Number(kondisiPersen))
+          ? Number(kondisiPersen)
           : null,
-        kondisiLabel: item.kondisi_label || '',
+        kondisiLabel: item.kondisi_label || item.kondisiLabel || '',
         styleUrl: styleUrl,
         kategoriCode: kategoriCode,
         foto: item.foto ? import.meta.env.BASE_URL + item.foto : ''
